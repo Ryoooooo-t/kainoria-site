@@ -1051,6 +1051,15 @@ dl.info dd { margin: 0; }
   flex-direction: column;
 }
 
+.lp-service-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  display: block;
+  margin-bottom: var(--space-3);
+}
+
 .lp-service-head {
   display: flex;
   align-items: center;

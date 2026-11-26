@@ -73,6 +73,8 @@
   .mini-card img{width:100%;border-radius:8px;display:block;margin-bottom:16px;}
   .mini-card h4{font-size:16px;margin-bottom:8px;}
   .mini-card p{color:var(--muted);font-size:13px;}
+  .mini-stack{display:grid;gap:32px;}
+  .mini-card .go{display:inline-block;margin-top:8px;color:var(--accent2);font-size:13px;border-bottom:1px solid var(--accent2);padding-bottom:2px;}
   /* intersection */
   .cross{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:48px;}
   .cross img{width:100%;display:block;}
@@ -170,11 +172,20 @@
         <h3>専用アプリの受託開発</h3>
         <p>在庫管理・受発注・工程管理・記録の仕組みなど、既製品では合わない業務を、その会社の運用に合わせて設計・開発します。共通基盤の上に各社専用の仕組みを組み合わせることで、オーダーメイドでありながら導入しやすい価格を実現します。業務がアプリで回り始めたとき、その会社の「いま何がどれだけあり、何ができるか」が、初めてデジタルの側から読める情報になります。</p>
       </div>
+      <div class="mini-stack">
       <div class="mini-card">
         <span class="tag">実装例のひとつ</span>
         <img src="vision/ss-dashboard.webp" alt="SmartStock SMEの概要ダッシュボード画面">
         <h4>在庫管理アプリ「SmartStock SME」</h4>
         <p>部品・材料の在庫を工番と結びつけて管理するアプリ。接続の取り組みから生まれた、最初の実装例です。</p>
+      </div>
+      <div class="mini-card">
+        <span class="tag">作例デモ</span>
+        <img src="qr-order/photos/margherita.jpg" alt="QR注文デモの料理写真（マルゲリータ）">
+        <h4>テーブルQR注文システム（デモ）</h4>
+        <p>飲食店のテーブルから、お客様がスマートフォンで注文できる仕組みの作例。注文が店舗側の画面へ即時反映される連動まで、実際に触って試せます。</p>
+        <a class="go" href="qr-order/">実際に触れるデモを開く</a>
+      </div>
       </div>
     </div>
   </div>
