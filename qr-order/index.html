@@ -1,0 +1,3505 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>トラットリア・ルーチェ | テーブルQR注文システム</title>
+  <style>
+    :root {
+      --bg-outer: #EFE7DA;
+      --bg-cream: #FAF5ED;
+      --bg-card: #FFFDF9;
+      --bg-soft: #F3E7D8;
+      --tomato: #C63D2F;
+      --tomato-dark: #A12D21;
+      --tomato-soft: #FDF0EE;
+      --tomato-border: #F0C4BE;
+      --basil: #3F6A4A;
+      --basil-soft: #E6F2E9;
+      --amber: #B96E18;
+      --amber-soft: #FEF3DC;
+      --gold: #F5B841;
+      --text-main: #2A1F1B;
+      --text-sub: #6D5D55;
+      --border: #EAE0D2;
+      --border-strong: #D5C5B2;
+      --shadow-sm: 0 2px 8px rgba(42, 31, 27, 0.06);
+      --shadow-md: 0 8px 24px rgba(42, 31, 27, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      color-scheme: light;
+    }
+
+    @property --fade-start {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    @property --fade-end {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      accent-color: var(--tomato);
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2.5px solid var(--tomato);
+      outline-offset: 2px;
+    }
+
+    /* Centered 430px Smartphone Shell (do NOT set overflow:hidden so sticky works) */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg-cream);
+      box-shadow: 0 0 40px rgba(42, 31, 27, 0.12);
+      position: relative;
+      overflow-x: clip;
+    }
+
+    /* Sticky Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      min-height: 64px;
+      padding: 10px 14px;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .app-header.store-theme {
+      background-color: var(--text-main);
+      color: #FFFDF9;
+      border-bottom-color: #3E302B;
+    }
+
+    .brand-col {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-name {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--tomato);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .store-theme .brand-name {
+      color: #FFFDF9;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: rgba(255, 253, 249, 0.78);
+      line-height: 1.2;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .table-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 30px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .mode-switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 30px;
+      padding: 4px 9px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-strong);
+      background-color: transparent;
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .store-theme .mode-switch-btn {
+      background-color: #463731;
+      border-color: #5D4A43;
+      color: #FFFDF9;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-action-btn {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 46px;
+      min-height: 44px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .icon-action-btn.call-btn {
+      background-color: var(--tomato-soft);
+      border-color: var(--tomato-border);
+      color: var(--tomato-dark);
+    }
+
+    .store-theme .icon-action-btn {
+      background-color: #463731;
+      border-color: #5D4A43;
+      color: #FFFDF9;
+    }
+
+    .store-theme .icon-action-btn.danger-btn {
+      background-color: #8E2C22;
+      border-color: #B13B2E;
+      color: #FFFDF9;
+    }
+
+    .badge-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 9999px;
+      background-color: var(--tomato);
+      color: #FFFDF9;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Sticky Category Tabs */
+    .category-bar {
+      position: sticky;
+      top: 64px;
+      z-index: 25;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tablist-scroller {
+      display: flex;
+      align-items: stretch;
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-snap-type: inline proximity;
+      scroll-padding-inline: 2.25rem;
+      padding: 0 10px;
+      gap: 2px;
+      --fade-size: 2.25rem;
+      --fade-dir: right;
+      --fade-start-pos: 0;
+      --fade-end-pos: 100%;
+      mask:
+        linear-gradient(black, black) no-clip subtract,
+        linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--fade-start) 100% no-repeat no-clip,
+        linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end) 100% no-repeat no-clip;
+      animation: reveal-fade-start linear both, hide-fade-end linear both;
+      animation-timeline: scroll(self inline);
+      animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+    }
+
+    .tablist-scroller::-webkit-scrollbar {
+      display: none;
+    }
+
+    @keyframes reveal-fade-start {
+      to { --fade-start: var(--fade-size); }
+    }
+
+    @keyframes hide-fade-end {
+      from { --fade-end: var(--fade-size); }
+    }
+
+    @supports not (animation-timeline: scroll()) {
+      .tablist-scroller {
+        transition: --fade-start 0.2s, --fade-end 0.2s;
+      }
+      .tablist-scroller.more-start {
+        --fade-start: var(--fade-size);
+      }
+      .tablist-scroller.more-end {
+        --fade-end: var(--fade-size);
+      }
+    }
+
+    .cat-tab {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      min-height: 46px;
+      padding: 10px 13px;
+      border: 0;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Non-color active state without changing dimensions (WCAG 1.4.1) */
+    .cat-tab[aria-selected="true"] {
+      color: var(--tomato);
+    }
+
+    .cat-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 8px 0;
+      border-block-end: 3px solid var(--tomato);
+    }
+
+    /* Main Content Container */
+    .customer-main {
+      padding: 14px 12px 104px;
+    }
+
+    .category-heading-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 0 2px 12px;
+    }
+
+    .category-heading {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .category-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .menu-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .menu-card:active {
+      transform: scale(0.985);
+    }
+
+    .card-open-area {
+      border: 0;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      width: 100%;
+    }
+
+    /* Dish Photo / Placeholder Visual */
+    .dish-visual {
+      position: relative;
+      width: 100%;
+      height: 122px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 10px;
+      color: #FFFDF9;
+    }
+
+    .dish-visual.hero-visual {
+      height: 184px;
+      padding: 16px;
+    }
+
+    .dish-visual img.dish-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .dish-visual.has-photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(25, 16, 12, 0.78) 0%, rgba(25, 16, 12, 0.12) 55%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .dish-visual:not(.has-photo)::before {
+      content: "";
+      position: absolute;
+      width: 112px;
+      height: 112px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.12);
+      top: -32px;
+      right: -24px;
+      pointer-events: none;
+    }
+
+    .dish-visual:not(.has-photo)::after {
+      content: "";
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      border-radius: 9999px;
+      top: 14px;
+      right: 26px;
+      pointer-events: none;
+    }
+
+    .dish-visual-text {
+      position: relative;
+      z-index: 2;
+    }
+
+    .dish-visual-title {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.25;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+          word-break: auto-phrase;
+    }
+
+    .hero-visual .dish-visual-title {
+      font-size: 20px;
+    }
+
+    .dish-visual-en {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      opacity: 0.86;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .dish-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 3;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.2;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .dish-badge.popular {
+      background-color: var(--gold);
+      color: var(--text-main);
+    }
+
+    .dish-badge.recommended {
+      background-color: var(--basil);
+      color: #FFFDF9;
+    }
+
+    .card-body {
+      padding: 10px 10px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+          word-break: auto-phrase;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      padding: 4px 10px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--tomato);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quick-add-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      border: 0;
+      background-color: var(--tomato);
+      color: #FFFDF9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(198, 61, 47, 0.3);
+    }
+
+    .quick-add-btn:hover {
+      background-color: var(--tomato-dark);
+    }
+
+    /* Persistent Bottom Cart Bar */
+    .cart-bar-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(100%, 430px);
+      z-index: 40;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(to top, rgba(250, 245, 237, 0.98) 78%, rgba(250, 245, 237, 0));
+      pointer-events: none;
+    }
+
+    .cart-bar {
+      pointer-events: auto;
+      width: 100%;
+      min-height: 58px;
+      padding: 8px 10px 8px 14px;
+      border-radius: 16px;
+      background-color: var(--text-main);
+      color: #FFFDF9;
+      box-shadow: 0 8px 24px rgba(42, 31, 27, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cart-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .cart-count-pill {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 9999px;
+      background-color: var(--tomato);
+      color: #FFFDF9;
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cart-bar-total-label {
+      font-size: 11px;
+      opacity: 0.78;
+      line-height: 1.1;
+    }
+
+    .cart-bar-total-value {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cart-open-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 12px;
+      background-color: var(--tomato);
+      color: #FFFDF9;
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .cart-open-btn:disabled {
+      background-color: #4E3E38;
+      color: rgba(255, 253, 249, 0.68);
+      cursor: default;
+    }
+
+    /* Native Modal Dialog Bottom Sheet */
+    dialog.sheet {
+      width: min(100%, 430px);
+      max-width: 430px;
+      max-height: 88dvh;
+      margin: auto auto 0 auto;
+      padding: 0;
+      border: 0;
+      border-radius: 22px 22px 0 0;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      box-shadow: 0 -8px 32px rgba(42, 31, 27, 0.25);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    dialog.sheet[open] {
+      display: flex;
+    }
+
+    dialog.sheet:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog.sheet::backdrop {
+      background-color: rgba(42, 31, 27, 0.54);
+      backdrop-filter: blur(2px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .sheet-header {
+      padding: 14px 16px;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+          word-break: auto-phrase;
+    }
+
+    .sheet-subtitle {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .sheet-close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hero-close-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 4;
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      border: 0;
+      background-color: rgba(42, 31, 27, 0.62);
+      color: #FFFDF9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sheet-body {
+      padding: 16px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sheet-footer {
+      padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+      background-color: var(--bg-card);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Option Controls inside Item Detail */
+    .option-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-group-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .option-req-pill {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background-color: var(--tomato-soft);
+      color: var(--tomato);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .option-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 46px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background-color: var(--bg-card);
+      cursor: pointer;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .option-card:has(input:checked) {
+      border-color: var(--tomato);
+      background-color: var(--tomato-soft);
+    }
+
+    .option-card-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .option-input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      flex-shrink: 0;
+      accent-color: var(--tomato);
+    }
+
+    .option-label-text {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .option-price-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @supports not (accent-color: auto) {
+      .option-input.visually-hidden {
+        position: absolute !important;
+        clip-path: inset(50%) !important;
+        overflow: hidden !important;
+        width: 1px !important;
+        height: 1px !important;
+        margin: -1px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        white-space: nowrap !important;
+      }
+
+      .option-label-text {
+        position: relative;
+        padding-left: 24px;
+      }
+
+      .option-input + .option-label-text::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 16px;
+        height: 16px;
+        border: 2px solid var(--border-strong);
+        background: #FFFDF9;
+        border-radius: 4px;
+      }
+
+      .option-input[type="radio"] + .option-label-text::before {
+        border-radius: 9999px;
+      }
+
+      .option-input:checked + .option-label-text::before {
+        border-color: var(--tomato);
+        background-color: var(--tomato);
+      }
+
+      .option-input:focus-visible + .option-label-text::before {
+        outline: 2px solid var(--text-main);
+        outline-offset: 2px;
+      }
+    }
+
+    .qty-notes-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+    }
+
+    .stepper-btn {
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 8px;
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+
+    .stepper-val {
+      min-width: 24px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .notes-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-card);
+      font-size: 14px;
+    }
+
+    /* Primary & Secondary Buttons */
+    .btn-primary {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 14px;
+      background-color: var(--tomato);
+      color: #FFFDF9;
+      font-size: 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(198, 61, 47, 0.25);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--tomato-dark);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Cart, Complete & History Cards */
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cart-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .cart-item-name {
+      font-size: 15px;
+      font-weight: 800;
+          word-break: auto-phrase;
+    }
+
+    .cart-item-opts {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .cart-item-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--tomato);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cart-item-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .text-remove-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: transparent;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Status Pills */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .status-pill.received {
+      background-color: var(--tomato-soft);
+      color: var(--tomato-dark);
+      border: 1px solid var(--tomato-border);
+    }
+
+    .status-pill.cooking {
+      background-color: var(--amber-soft);
+      color: #9A580B;
+      border: 1px solid #F2D29B;
+    }
+
+    .status-pill.served {
+      background-color: var(--basil-soft);
+      color: #2A5435;
+      border: 1px solid #B7D8BF;
+    }
+
+    .summary-total-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background-color: var(--text-main);
+      color: #FFFDF9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .summary-total-label {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .summary-total-amount {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Order Complete Center Banner */
+    .complete-hero {
+      text-align: center;
+      padding: 10px 0 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .complete-check-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 9999px;
+      background-color: var(--basil);
+      color: #FFFDF9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .order-number-box {
+      padding: 8px 20px;
+      border-radius: 12px;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      text-align: center;
+    }
+
+    .order-number-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--tomato);
+      line-height: 1.15;
+    }
+
+    /* Table Selector & Call Option Grids */
+    .table-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .table-choice-btn {
+      min-height: 48px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg-card);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .table-choice-btn.active {
+      border-color: var(--tomato);
+      background-color: var(--tomato-soft);
+      color: var(--tomato-dark);
+    }
+
+    .call-choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .call-choice-btn {
+      min-height: 52px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg-card);
+      text-align: left;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .call-choice-btn:hover {
+      border-color: var(--tomato);
+      background-color: var(--tomato-soft);
+    }
+
+    /* Store / Kitchen Mode */
+    .store-main {
+      padding: 14px 12px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .store-sync-banner {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .open-tab-link-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .kpi-card.alert {
+      background-color: var(--tomato-soft);
+      border-color: var(--tomato-border);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .kpi-card.alert .kpi-label {
+      color: var(--tomato-dark);
+    }
+
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-card.alert .kpi-value,
+    .kpi-value.accent {
+      color: var(--tomato);
+    }
+
+    .store-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .store-section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .call-alert-card {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background-color: var(--tomato-soft);
+      border: 1.5px solid var(--tomato-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .call-alert-card.resolved {
+      background-color: var(--bg-card);
+      border-color: var(--border);
+      opacity: 0.72;
+    }
+
+    .resolve-call-btn {
+      min-height: 40px;
+      padding: 6px 12px;
+      border: 0;
+      border-radius: 10px;
+      background-color: var(--tomato);
+      color: #FFFDF9;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      min-height: 34px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-card);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .filter-pill.active {
+      background-color: var(--text-main);
+      border-color: var(--text-main);
+      color: #FFFDF9;
+    }
+
+    .store-order-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .store-order-card.is-new {
+      border-color: var(--tomato);
+    }
+
+    .store-order-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .store-order-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .store-table-tag {
+      padding: 3px 9px;
+      border-radius: 8px;
+      background-color: var(--text-main);
+      color: #FFFDF9;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .store-order-items {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .store-order-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .store-status-segment {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background-color: var(--bg-soft);
+    }
+
+    .seg-btn {
+      min-height: 36px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .seg-btn.active-received {
+      background-color: var(--tomato);
+      color: #FFFDF9;
+    }
+
+    .seg-btn.active-cooking {
+      background-color: var(--amber);
+      color: #FFFDF9;
+    }
+
+    .seg-btn.active-served {
+      background-color: var(--basil);
+      color: #FFFDF9;
+    }
+
+    .next-step-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFFDF9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .next-step-btn.to-cooking {
+      background-color: var(--amber);
+    }
+
+    .next-step-btn.to-served {
+      background-color: var(--basil);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 60;
+      max-width: min(92vw, 400px);
+      padding: 10px 16px;
+      border-radius: 12px;
+      background-color: var(--text-main);
+      color: #FFFDF9;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-box {
+      padding: 24px 16px;
+      text-align: center;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-sub);
+      font-size: 13px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- =========================================================
+         CUSTOMER MODE
+         ========================================================= -->
+    <div id="customerView">
+      <header class="app-header">
+        <div class="brand-col">
+          <div class="brand-title-row">
+            <h1 class="brand-name">トラットリア・ルーチェ</h1>
+          </div>
+          <div class="meta-row">
+            <button type="button" id="tableBadgeBtn" class="table-pill" aria-label="テーブル番号を変更">
+              <span id="currentTableLabel">3番テーブル</span>
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" />
+              </svg>
+            </button>
+            <button type="button" id="toStoreModeBtn" class="mode-switch-btn">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="2" y="3" width="12" height="10" rx="1.5" />
+                <path d="M5 7h6M5 10h4" />
+              </svg>
+              <span>店舗画面へ</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="openCallBtn" class="icon-action-btn call-btn" aria-label="店員呼び出し">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M9 2.5a4.5 4.5 0 0 0-4.5 4.5v3.2L3 12.5h12l-1.5-2.3V7A4.5 4.5 0 0 0 9 2.5Z" />
+              <path d="M7.2 14.2a1.9 1.9 0 0 0 3.6 0" />
+            </svg>
+            <span>呼出</span>
+          </button>
+          <button type="button" id="openHistoryBtn" class="icon-action-btn" aria-label="注文履歴とお会計確認">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="3.5" y="2.5" width="11" height="13" rx="1.5" />
+              <path d="M6 6h6M6 9h6M6 12h4" />
+            </svg>
+            <span>履歴</span>
+            <span id="historyBadge" class="badge-dot" hidden>0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Sticky Category Tabs -->
+      <nav class="category-bar" aria-label="メニューカテゴリ">
+        <div id="categoryTablist" class="tablist-scroller" role="tablist" aria-label="料理カテゴリ">
+          <!-- Tabs rendered by JS -->
+        </div>
+      </nav>
+
+      <!-- Menu Catalog -->
+      <main class="customer-main">
+        <div class="category-heading-row">
+          <h2 id="categoryHeading" class="category-heading">おすすめ</h2>
+          <span id="categoryCount" class="category-count">6品</span>
+        </div>
+        <div id="menuGrid" class="menu-grid">
+          <!-- Menu cards rendered by JS -->
+        </div>
+      </main>
+
+      <!-- Persistent Bottom Cart Bar -->
+      <div class="cart-bar-wrap">
+        <div class="cart-bar" aria-label="カート状況">
+          <div class="cart-bar-left">
+            <span id="cartBarCount" class="cart-count-pill">0</span>
+            <div>
+              <div class="cart-bar-total-label">合計（税込）</div>
+              <div id="cartBarTotal" class="cart-bar-total-value">¥0</div>
+            </div>
+          </div>
+          <button type="button" id="openCartBtn" class="cart-open-btn" disabled>
+            <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M2 3h2.2l1.8 8.2h8.2l1.5-5.7H5" />
+              <circle cx="7" cy="14.5" r="1.2" fill="currentColor" />
+              <circle cx="13.5" cy="14.5" r="1.2" fill="currentColor" />
+            </svg>
+            <span id="cartOpenLabel">商品を選択</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         STORE / KITCHEN MODE
+         ========================================================= -->
+    <div id="storeView" hidden>
+      <header class="app-header store-theme">
+        <div class="brand-col">
+          <div class="brand-title-row">
+            <h1 class="brand-name">店舗管理・キッチン</h1>
+          </div>
+          <div class="brand-sub">トラットリア・ルーチェ</div>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="toCustomerModeBtn" class="icon-action-btn">
+            <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M11 4L6 9l5 5" />
+              <path d="M6 9h9" />
+            </svg>
+            <span>お客様画面</span>
+          </button>
+          <button type="button" id="openResetDialogBtn" class="icon-action-btn danger-btn">
+            <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M14.5 9a5.5 5.5 0 1 1-1.6-3.9" />
+              <path d="M14.5 2.8v2.8h-2.8" />
+            </svg>
+            <span>リセット</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="store-main">
+        <div class="store-sync-banner">
+          <span>別タブのお客様注文と即時連動（localStorage）</span>
+          <button type="button" id="openCustomerNewTabBtn" class="open-tab-link-btn">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M9 3h4v4" />
+              <path d="M13 3L7 9" />
+              <path d="M11 9.5V13H3V5h3.5" />
+            </svg>
+            <span>お客様タブを開く</span>
+          </button>
+        </div>
+
+        <!-- 9. Sales Summary -->
+        <section aria-label="本日の売上サマリー">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">本日の注文</div>
+              <div id="kpiOrderCount" class="kpi-value">0件</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">本日の売上</div>
+              <div id="kpiSalesTotal" class="kpi-value accent">¥0</div>
+            </div>
+            <div id="kpiCallCard" class="kpi-card">
+              <div class="kpi-label">未対応呼出</div>
+              <div id="kpiPendingCalls" class="kpi-value">0件</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Staff Call Notification List -->
+        <section aria-label="呼び出し通知一覧" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="store-section-head">
+            <h2 class="store-section-title">店員呼び出し通知</h2>
+            <span id="callStatusSummary" style="font-size:12px;color:var(--text-sub);font-weight:700;"></span>
+          </div>
+          <div id="storeCallsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </section>
+
+        <!-- 7. Order Queue -->
+        <section aria-label="注文一覧" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="store-section-head">
+            <h2 class="store-section-title">注文一覧</h2>
+            <div class="filter-pills" role="group" aria-label="注文絞り込み">
+              <button type="button" class="filter-pill active" data-filter="all">すべて</button>
+              <button type="button" class="filter-pill" data-filter="active">未完了</button>
+              <button type="button" class="filter-pill" data-filter="served">提供済み</button>
+            </div>
+          </div>
+          <div id="storeOrdersList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- =========================================================
+         MODALS (Native <dialog closedby="any">)
+         ========================================================= -->
+
+    <!-- 2. Item Detail Dialog -->
+    <dialog id="itemDialog" class="sheet" closedby="any" aria-labelledby="itemDialogTitle">
+      <div id="itemHeroWrap" style="position:relative;flex-shrink:0;">
+        <button type="button" class="hero-close-btn" data-close-dialog="itemDialog" aria-label="閉じる">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M4 4l10 10M14 4L4 14" />
+          </svg>
+        </button>
+        <div id="itemHeroVisual"></div>
+      </div>
+
+      <div class="sheet-body">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+            <h2 id="itemDialogTitle" style="margin:0;font-size:19px;font-weight:800;">料理名</h2>
+            <span id="itemBasePrice" style="font-size:16px;font-weight:800;color:var(--tomato);white-space:nowrap;">¥0</span>
+          </div>
+          <p id="itemDialogDesc" style="margin:6px 0 0;font-size:13px;color:var(--text-sub);"></p>
+        </div>
+
+        <div id="itemOptionsContainer" style="display:flex;flex-direction:column;gap:14px;"></div>
+
+        <div class="option-group">
+          <div class="option-group-title">数量・備考</div>
+          <div class="qty-notes-row">
+            <div class="stepper">
+              <button type="button" id="detailQtyMinus" class="stepper-btn" aria-label="数量を減らす">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M3 8h10" />
+                </svg>
+              </button>
+              <span id="detailQtyVal" class="stepper-val">1</span>
+              <button type="button" id="detailQtyPlus" class="stepper-btn" aria-label="数量を増やす">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M8 3v10M3 8h10" />
+                </svg>
+              </button>
+            </div>
+            <input id="detailNotesInput" class="notes-input" type="text" maxlength="80" placeholder="備考：例）取り皿2枚、チーズよく焼き" />
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <button type="button" id="addToCartConfirmBtn" class="btn-primary">
+          <span>カートに追加する</span>
+          <span id="detailLivePrice">¥0</span>
+        </button>
+      </div>
+    </dialog>
+
+    <!-- 3. Cart Dialog -->
+    <dialog id="cartDialog" class="sheet" closedby="any" aria-labelledby="cartDialogTitle">
+      <div class="sheet-header">
+        <div>
+          <h2 id="cartDialogTitle" class="sheet-title">ご注文カート</h2>
+          <div id="cartDialogSub" class="sheet-subtitle">3番テーブル / 0点</div>
+        </div>
+        <button type="button" class="sheet-close-btn" data-close-dialog="cartDialog" aria-label="閉じる">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M4 4l10 10M14 4L4 14" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="cartItemsList" class="sheet-body"></div>
+
+      <div class="sheet-footer">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span style="font-size:13px;font-weight:700;color:var(--text-sub);">ご注文合計（税込）</span>
+          <span id="cartModalTotal" style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;">¥0</span>
+        </div>
+        <button type="button" id="submitOrderBtn" class="btn-primary">この内容で注文を確定する</button>
+      </div>
+    </dialog>
+
+    <!-- 4. Order Complete Dialog -->
+    <dialog id="completeDialog" class="sheet" closedby="any" aria-labelledby="completeDialogTitle">
+      <div class="sheet-header">
+        <div>
+          <h2 id="completeDialogTitle" class="sheet-title">ご注文完了</h2>
+          <div class="sheet-subtitle">キッチンへ送信しました</div>
+        </div>
+        <button type="button" class="sheet-close-btn" data-close-dialog="completeDialog" aria-label="閉じる">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M4 4l10 10M14 4L4 14" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="completeBody" class="sheet-body"></div>
+
+      <div class="sheet-footer" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" id="completeToHistoryBtn" class="btn-secondary">注文履歴を見る</button>
+        <button type="button" class="btn-primary" data-close-dialog="completeDialog">メニューへ戻る</button>
+      </div>
+    </dialog>
+
+    <!-- 5. Order History & Bill Dialog -->
+    <dialog id="historyDialog" class="sheet" closedby="any" aria-labelledby="historyDialogTitle">
+      <div class="sheet-header">
+        <div>
+          <h2 id="historyDialogTitle" class="sheet-title">注文履歴・お会計確認</h2>
+          <div id="historyDialogSub" class="sheet-subtitle">3番テーブル</div>
+        </div>
+        <button type="button" class="sheet-close-btn" data-close-dialog="historyDialog" aria-label="閉じる">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M4 4l10 10M14 4L4 14" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="historyItemsList" class="sheet-body"></div>
+
+      <div class="sheet-footer">
+        <div class="summary-total-box">
+          <div>
+            <div id="historyBillTableLabel" class="summary-total-label">3番テーブル 伝票合計（税込）</div>
+            <div id="historyBillTotal" class="summary-total-amount">¥0</div>
+          </div>
+          <button type="button" id="historyCheckoutCallBtn" class="cart-open-btn">お会計を呼ぶ</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- 6. Staff Call Dialog -->
+    <dialog id="callDialog" class="sheet" closedby="any" aria-labelledby="callDialogTitle">
+      <div class="sheet-header">
+        <div>
+          <h2 id="callDialogTitle" class="sheet-title">店員呼び出し</h2>
+          <div id="callDialogSub" class="sheet-subtitle">3番テーブルからの通知を送信します</div>
+        </div>
+        <button type="button" class="sheet-close-btn" data-close-dialog="callDialog" aria-label="閉じる">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M4 4l10 10M14 4L4 14" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="call-choice-list" id="callChoiceList">
+          <button type="button" class="call-choice-btn" data-call-reason="お水をお願いしたい">
+            <span>お水をお願いしたい</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+          </button>
+          <button type="button" class="call-choice-btn" data-call-reason="取り皿・カトラリー">
+            <span>取り皿・カトラリー</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+          </button>
+          <button type="button" class="call-choice-btn" data-call-reason="お会計をお願いしたい">
+            <span>お会計をお願いしたい</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+          </button>
+          <button type="button" class="call-choice-btn" data-call-reason="店員さんを呼ぶ（その他）">
+            <span>店員さんを呼ぶ（その他）</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Table Selector Dialog -->
+    <dialog id="tableDialog" class="sheet" closedby="any" aria-labelledby="tableDialogTitle">
+      <div class="sheet-header">
+        <div>
+          <h2 id="tableDialogTitle" class="sheet-title">テーブル番号の切替</h2>
+          <div class="sheet-subtitle">デモ用に任意のテーブルを選択できます</div>
+        </div>
+        <button type="button" class="sheet-close-btn" data-close-dialog="tableDialog" aria-label="閉じる">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M4 4l10 10M14 4L4 14" />
+          </svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div id="tableChoiceGrid" class="table-grid"></div>
+      </div>
+    </dialog>
+
+    <!-- 9. Store Reset Dialog -->
+    <dialog id="resetDialog" class="sheet" closedby="any" aria-labelledby="resetDialogTitle">
+      <div class="sheet-header">
+        <div>
+          <h2 id="resetDialogTitle" class="sheet-title">デモデータのリセット</h2>
+          <div class="sheet-subtitle">注文履歴・売上・呼び出し通知を初期化します</div>
+        </div>
+        <button type="button" class="sheet-close-btn" data-close-dialog="resetDialog" aria-label="閉じる">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M4 4l10 10M14 4L4 14" />
+          </svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <p style="margin:0;font-size:13px;color:var(--text-sub);line-height:1.6;">
+          全タブで共有中の注文データおよび呼び出し通知をリセットします（別タブにも即座に反映されます）。
+        </p>
+        <button type="button" id="resetDefaultBtn" class="btn-primary">初期デモ状態に戻す（サンプル1件あり）</button>
+        <button type="button" id="resetEmptyBtn" class="btn-secondary">全データを空にする（0件にリセット）</button>
+      </div>
+    </dialog>
+  </div>
+
+  <script>
+    /* =====================================================================
+     * 写真URL設定オブジェクト（PHOTOS）
+     * 後から実写真のURLに差し替える場合は、各キーの値に画像URLを設定してください。
+     * 空文字（""）のままの項目は、料理名入りのイタリアンカラー仮画像が表示されます。
+     * ===================================================================== */
+    const PHOTOS = {
+      // ピザ (Pizza)
+      margherita: "photos/margherita.jpg",
+      quattro_formaggi: "photos/quattro_formaggi.jpg",
+      diavola: "photos/diavola.jpg",
+      prosciutto_rucola: "photos/prosciutto_rucola.jpg",
+      marinara: "photos/marinara.jpg",
+      // パスタ (Pasta)
+      peperoncino: "photos/peperoncino.jpg",
+      carbonara: "photos/carbonara.jpg",
+      pomodoro: "photos/pomodoro.jpg",
+      watarigani: "photos/watarigani.jpg",
+      pescatore: "photos/pescatore.jpg",
+      // 前菜・サラダ (Antipasto / Salad)
+      caprese: "photos/caprese.jpg",
+      prosciutto_plate: "photos/prosciutto_plate.jpg",
+      caesar_salad: "photos/caesar_salad.jpg",
+      squid_fritto: "photos/squid_fritto.jpg",
+      // メイン (Main)
+      cacciatora: "photos/cacciatora.jpg",
+      tagliata: "photos/tagliata.jpg",
+      acqua_pazza: "photos/acqua_pazza.jpg",
+      herb_pork: "photos/herb_pork.jpg",
+      // ドリンク (Drink)
+      blood_orange: "photos/blood_orange.jpg",
+      italian_lemonade: "photos/italian_lemonade.jpg",
+      peach_tea: "photos/peach_tea.jpg",
+      espresso: "photos/espresso.jpg",
+      house_wine: "photos/house_wine.jpg",
+      // デザート (Dolce)
+      tiramisu: "photos/tiramisu.jpg",
+      panna_cotta: "photos/panna_cotta.jpg",
+      pistachio_gelato: "photos/pistachio_gelato.jpg",
+      catalana: "photos/catalana.jpg"
+    };
+
+    const STORAGE_KEY = "trattoria_luce_qr_v1";
+    const SESSION_TABLE_KEY = "trattoria_luce_table_v1";
+    const DEFAULT_TABLE = "3番テーブル";
+
+    const CATEGORIES = [
+      { id: "recommended", label: "おすすめ" },
+      { id: "pizza", label: "ピザ" },
+      { id: "pasta", label: "パスタ" },
+      { id: "antipasto", label: "前菜・サラダ" },
+      { id: "main", label: "メイン" },
+      { id: "drink", label: "ドリンク" },
+      { id: "dessert", label: "デザート" }
+    ];
+
+    const MENU_ITEMS = [
+      // ピザ (5品)
+      {
+        id: "margherita",
+        category: "pizza",
+        featured: true,
+        badge: { type: "popular", text: "人気" },
+        name: "マルゲリータ",
+        en: "Pizza Margherita",
+        price: 1280,
+        desc: "完熟サンマルツァーノトマト・水牛モッツァレラ・香りバジルの王道ナポリピッツァ。",
+        grad: "linear-gradient(135deg, #C63D2F 0%, #8E2318 100%)",
+        options: { size: true, toppings: "pizza" }
+      },
+      {
+        id: "quattro_formaggi",
+        category: "pizza",
+        featured: true,
+        badge: { type: "recommended", text: "おすすめ" },
+        name: "クアトロフォルマッジ",
+        en: "Quattro Formaggi",
+        price: 1680,
+        desc: "4種イタリア産チーズの濃厚なコク。お好みで特製はちみつをかけてどうぞ。",
+        grad: "linear-gradient(135deg, #C98A2C 0%, #8C5812 100%)",
+        options: { size: true, toppings: "pizza" }
+      },
+      {
+        id: "diavola",
+        category: "pizza",
+        featured: false,
+        badge: null,
+        name: "ディアボラ（辛口サラミ）",
+        en: "Pizza Diavola",
+        price: 1480,
+        desc: "ピリ辛ナポリサラミと赤唐辛子が食欲をそそる、悪魔風の旨辛ピッツァ。",
+        grad: "linear-gradient(135deg, #B5332A 0%, #751B16 100%)",
+        options: { size: true, toppings: "pizza" }
+      },
+      {
+        id: "prosciutto_rucola",
+        category: "pizza",
+        featured: false,
+        badge: { type: "popular", text: "人気" },
+        name: "生ハムとルッコラのピッツァ",
+        en: "Prosciutto e Rucola",
+        price: 1580,
+        desc: "焼き立て生地にパルマ産プロシュートとほろ苦い新鮮ルッコラをたっぷり。",
+        grad: "linear-gradient(135deg, #A34E3C 0%, #6D2F23 100%)",
+        options: { size: true, toppings: "pizza" }
+      },
+      {
+        id: "marinara",
+        category: "pizza",
+        featured: false,
+        badge: null,
+        name: "マリナーラ",
+        en: "Pizza Marinara",
+        price: 1080,
+        desc: "チーズを使わずトマト・ニンニク・オレガノの旨味をストレートに味わう一皿。",
+        grad: "linear-gradient(135deg, #D14D39 0%, #962A1B 100%)",
+        options: { size: true, toppings: "pizza" }
+      },
+
+      // パスタ (5品)
+      {
+        id: "peperoncino",
+        category: "pasta",
+        featured: false,
+        badge: null,
+        name: "彩り野菜のペペロンチーノ",
+        en: "Aglio Olio e Peperoncino",
+        price: 1080,
+        desc: "香り高いガーリックオイルと季節野菜を絡めた定番スパゲッティ。",
+        grad: "linear-gradient(135deg, #758438 0%, #4C5820 100%)",
+        options: { portion: true, toppings: "pasta" }
+      },
+      {
+        id: "carbonara",
+        category: "pasta",
+        featured: true,
+        badge: { type: "popular", text: "人気" },
+        name: "濃厚カルボナーラ",
+        en: "Spaghetti alla Carbonara",
+        price: 1280,
+        desc: "炙りパンチェッタの旨味と濃厚卵黄ソースに粗挽き黒胡椒が香ります。",
+        grad: "linear-gradient(135deg, #B86B35 0%, #7E431B 100%)",
+        options: { portion: true, toppings: "pasta" }
+      },
+      {
+        id: "pomodoro",
+        category: "pasta",
+        featured: false,
+        badge: { type: "recommended", text: "おすすめ" },
+        name: "完熟トマトのポモドーロ",
+        en: "Spaghetti al Pomodoro",
+        price: 1180,
+        desc: "じっくり煮込んだ甘みのある自家製トマトソースとモッツァレラ仕立て。",
+        grad: "linear-gradient(135deg, #C94635 0%, #8E281B 100%)",
+        options: { portion: true, toppings: "pasta" }
+      },
+      {
+        id: "watarigani",
+        category: "pasta",
+        featured: true,
+        badge: { type: "popular", text: "人気" },
+        name: "渡り蟹のトマトクリーム",
+        en: "Granchio Tomato Cream",
+        price: 1580,
+        desc: "渡り蟹の出汁が溶け込んだ極上クリームソースをリングイネで。",
+        grad: "linear-gradient(135deg, #C75D3B 0%, #8B371E 100%)",
+        options: { portion: true, toppings: "pasta" }
+      },
+      {
+        id: "pescatore",
+        category: "pasta",
+        featured: false,
+        badge: null,
+        name: "魚介たっぷりペスカトーレ",
+        en: "Spaghetti alla Pescatora",
+        price: 1480,
+        desc: "ムール貝・アサリ・有頭エビを白ワインと完熟トマトで贅沢に仕上げました。",
+        grad: "linear-gradient(135deg, #9C4233 0%, #632319 100%)",
+        options: { portion: true, toppings: "pasta" }
+      },
+
+      // 前菜・サラダ (4品)
+      {
+        id: "caprese",
+        category: "antipasto",
+        featured: true,
+        badge: { type: "recommended", text: "おすすめ" },
+        name: "水牛モッツァレラのカプレーゼ",
+        en: "Insalata Caprese",
+        price: 880,
+        desc: "濃厚な水牛モッツァレラとフルーツトマトに一番搾りオリーブオイル。",
+        grad: "linear-gradient(135deg, #3F6A4A 0%, #26482F 100%)",
+        options: { toppings: "antipasto" }
+      },
+      {
+        id: "prosciutto_plate",
+        category: "antipasto",
+        featured: false,
+        badge: null,
+        name: "パルマ産生ハム盛り合わせ",
+        en: "Prosciutto di Parma",
+        price: 980,
+        desc: "18ヶ月熟成パルマ生ハムとミラノサラミ、グリッシーニの前菜プレート。",
+        grad: "linear-gradient(135deg, #A3554B 0%, #6F322A 100%)",
+        options: { toppings: "antipasto" }
+      },
+      {
+        id: "caesar_salad",
+        category: "antipasto",
+        featured: false,
+        badge: { type: "popular", text: "人気" },
+        name: "ロメインレタスのシーザーサラダ",
+        en: "Insalata Cesare",
+        price: 780,
+        desc: "削りたてパルミジャーノ・レッジャーノとカリカリベーコンの特製サラダ。",
+        grad: "linear-gradient(135deg, #4E7A45 0%, #30522A 100%)",
+        options: { toppings: "antipasto" }
+      },
+      {
+        id: "squid_fritto",
+        category: "antipasto",
+        featured: false,
+        badge: null,
+        name: "ヤリイカのフリット レモン添え",
+        en: "Fritto di Calamari",
+        price: 820,
+        desc: "セモリナ粉でサクッと軽やかに揚げたイタリアンおつまみの定番。",
+        grad: "linear-gradient(135deg, #B58237 0%, #7C541B 100%)",
+        options: { toppings: "antipasto" }
+      },
+
+      // メイン (4品)
+      {
+        id: "cacciatora",
+        category: "main",
+        featured: false,
+        badge: { type: "recommended", text: "おすすめ" },
+        name: "若鶏のトマト煮込み カチャトーラ",
+        en: "Pollo alla Cacciatora",
+        price: 1580,
+        desc: "ローズマリーとオリーブが香る、ほろほろ柔らかな鶏もも肉の猟師風煮込み。",
+        grad: "linear-gradient(135deg, #9F432E 0%, #6B2718 100%)",
+        options: { toppings: "main" }
+      },
+      {
+        id: "tagliata",
+        category: "main",
+        featured: false,
+        badge: { type: "popular", text: "人気" },
+        name: "牛肉のタリアータ バルサミコ",
+        en: "Tagliata di Manzo",
+        price: 2180,
+        desc: "香ばしく焼き上げた赤身牛のスライスに熟成バルサミコとルッコラを添えて。",
+        grad: "linear-gradient(135deg, #7A3229 0%, #4D1B15 100%)",
+        options: { toppings: "main" }
+      },
+      {
+        id: "acqua_pazza",
+        category: "main",
+        featured: false,
+        badge: null,
+        name: "真鯛のアクアパッツァ",
+        en: "Orata all'Acqua Pazza",
+        price: 1880,
+        desc: "真鯛の切り身とアサリ・ドライトマトを白ワインで蒸し焼きにした魚料理。",
+        grad: "linear-gradient(135deg, #3D6B73 0%, #24454B 100%)",
+        options: { toppings: "main" }
+      },
+      {
+        id: "herb_pork",
+        category: "main",
+        featured: false,
+        badge: null,
+        name: "豚肩ロースのハーブグリル",
+        en: "Maiale alle Erbe",
+        price: 1680,
+        desc: "セージとタイムでマリネしたジューシーな豚肩ロースを香ばしくグリル。",
+        grad: "linear-gradient(135deg, #9B5D38 0%, #663A20 100%)",
+        options: { toppings: "main" }
+      },
+
+      // ドリンク (5品)
+      {
+        id: "blood_orange",
+        category: "drink",
+        featured: false,
+        badge: { type: "popular", text: "人気" },
+        name: "ブラッドオレンジジュース",
+        en: "Succo d'Arancia Rossa",
+        price: 480,
+        desc: "シチリア産ブラッドオレンジの爽やかな酸味と濃い甘み。",
+        grad: "linear-gradient(135deg, #CE4A2D 0%, #8E2B15 100%)",
+        options: { drinkMode: "ice" }
+      },
+      {
+        id: "italian_lemonade",
+        category: "drink",
+        featured: false,
+        badge: null,
+        name: "イタリアンレモネード",
+        en: "Limonata Frizzante",
+        price: 450,
+        desc: "微炭酸でさっぱり仕上げた自家製シチリアレモンソーダ。",
+        grad: "linear-gradient(135deg, #C79B2A 0%, #8C6914 100%)",
+        options: { drinkMode: "ice" }
+      },
+      {
+        id: "peach_tea",
+        category: "drink",
+        featured: false,
+        badge: null,
+        name: "アイスピーチティー",
+        en: "Te Freddo alla Pesca",
+        price: 420,
+        desc: "白桃の華やかな香りが広がるイタリア定番のアイスティー。",
+        grad: "linear-gradient(135deg, #B5694B 0%, #7C422B 100%)",
+        options: { drinkMode: "ice" }
+      },
+      {
+        id: "espresso",
+        category: "drink",
+        featured: false,
+        badge: null,
+        name: "エスプレッソ",
+        en: "Caffe Espresso",
+        price: 380,
+        desc: "深煎りイタリアンローストの芳醇なクレマとコク。",
+        grad: "linear-gradient(135deg, #5A3A2B 0%, #342017 100%)",
+        options: { drinkMode: "espresso" }
+      },
+      {
+        id: "house_wine",
+        category: "drink",
+        featured: false,
+        badge: { type: "recommended", text: "おすすめ" },
+        name: "ハウスワイン（赤／白）",
+        en: "Vino della Casa",
+        price: 580,
+        desc: "料理に寄り添うイタリア産グラスワイン。赤または白をお選びください。",
+        grad: "linear-gradient(135deg, #7A2937 0%, #4E151F 100%)",
+        options: { drinkMode: "wine" }
+      },
+
+      // デザート (4品)
+      {
+        id: "tiramisu",
+        category: "dessert",
+        featured: true,
+        badge: { type: "popular", text: "人気" },
+        name: "自家製ティラミス",
+        en: "Tiramisu della Casa",
+        price: 580,
+        desc: "マスカルポーネクリームとエスプレッソを染み込ませた大人のドルチェ。",
+        grad: "linear-gradient(135deg, #6B4636 0%, #44291E 100%)",
+        options: { toppings: "dessert" }
+      },
+      {
+        id: "panna_cotta",
+        category: "dessert",
+        featured: false,
+        badge: { type: "recommended", text: "おすすめ" },
+        name: "なめらかパンナコッタ",
+        en: "Panna Cotta ai Frutti",
+        price: 520,
+        desc: "北海道産生クリームの濃厚な口どけに甘酸っぱいベリーソース。",
+        grad: "linear-gradient(135deg, #B34B5D 0%, #7D2C3A 100%)",
+        options: { toppings: "dessert" }
+      },
+      {
+        id: "pistachio_gelato",
+        category: "dessert",
+        featured: false,
+        badge: null,
+        name: "ピスタチオジェラート",
+        en: "Gelato al Pistacchio",
+        price: 480,
+        desc: "シチリア産ローストピスタチオを使った香ばしく濃厚なジェラート。",
+        grad: "linear-gradient(135deg, #567A4B 0%, #36522E 100%)",
+        options: { toppings: "dessert" }
+      },
+      {
+        id: "catalana",
+        category: "dessert",
+        featured: false,
+        badge: null,
+        name: "濃厚カタラーナ",
+        en: "Crema Catalana",
+        price: 550,
+        desc: "パリッと香ばしいキャラメリゼとひんやり濃厚カスタード。",
+        grad: "linear-gradient(135deg, #B97932 0%, #82501B 100%)",
+        options: { toppings: "dessert" }
+      }
+    ];
+
+    const PIZZA_SIZES = [
+      { id: "M", label: "Mサイズ", price: 0 },
+      { id: "L", label: "Lサイズ", price: 400 }
+    ];
+
+    const PASTA_PORTIONS = [
+      { id: "regular", label: "並盛り", price: 0 },
+      { id: "large", label: "大盛り", price: 200 }
+    ];
+
+    const TOPPING_SETS = {
+      pizza: [
+        { id: "extra_mozzarella", label: "モッツァレラ増量", price: 180 },
+        { id: "parma_ham", label: "パルマ産生ハム", price: 280 },
+        { id: "soft_egg", label: "半熟卵", price: 150 },
+        { id: "honey", label: "特製はちみつ", price: 120 }
+      ],
+      pasta: [
+        { id: "parmigiano", label: "パルミジャーノ増量", price: 120 },
+        { id: "soft_egg", label: "半熟卵のせ", price: 150 },
+        { id: "extra_garlic", label: "ガーリック増し", price: 80 }
+      ],
+      antipasto: [
+        { id: "baguette_2", label: "バゲット2切れ", price: 200 },
+        { id: "parmigiano", label: "パルミジャーノ追加", price: 120 },
+        { id: "dressing_sep", label: "ドレッシング別添え", price: 0 }
+      ],
+      main: [
+        { id: "fresh_baguette", label: "焼きたてバゲット", price: 220 },
+        { id: "garlic_toast", label: "ガーリックトースト", price: 280 },
+        { id: "rice", label: "ライス", price: 250 }
+      ],
+      dessert: [
+        { id: "vanilla_gelato", label: "バニラジェラート添え", price: 180 },
+        { id: "extra_berry", label: "ベリーソース増量", price: 100 }
+      ]
+    };
+
+    const DRINK_CHOICES = {
+      wine: [
+        { id: "red", label: "赤ワイン", price: 0 },
+        { id: "white", label: "白ワイン", price: 0 }
+      ],
+      espresso: [
+        { id: "single", label: "シングル", price: 0 },
+        { id: "double", label: "ダブル", price: 120 }
+      ],
+      ice: [
+        { id: "ice_normal", label: "氷あり", price: 0 },
+        { id: "ice_less", label: "氷少なめ", price: 0 },
+        { id: "ice_none", label: "氷なし", price: 0 }
+      ]
+    };
+
+    const STATUS_META = {
+      received: { label: "受付", className: "received" },
+      cooking: { label: "調理中", className: "cooking" },
+      served: { label: "提供済み", className: "served" }
+    };
+
+    // Runtime state
+    let sharedState = null;
+    let currentMode = "customer";
+    let currentCategory = "recommended";
+    let currentTable = DEFAULT_TABLE;
+    let storeFilter = "all";
+    let cart = [];
+    let detailDraft = null;
+    let lastCompletedOrder = null;
+    let toastTimer = null;
+
+    let syncChannel = null;
+    try {
+      if ("BroadcastChannel" in window) {
+        syncChannel = new BroadcastChannel("trattoria_luce_sync");
+      }
+    } catch (_) {
+      syncChannel = null;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatYen(amount) {
+      return "¥" + Number(amount || 0).toLocaleString("ja-JP");
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts || Date.now());
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      return hh + ":" + mm;
+    }
+
+    function createSeedState(empty) {
+      const now = Date.now();
+      if (empty) {
+        return {
+          nextOrderNum: 101,
+          orders: [],
+          calls: [],
+          updatedAt: now
+        };
+      }
+      // Keep 3番テーブル clean (0 orders) while giving Store screen 1 realistic sample order on 5番テーブル
+      return {
+        nextOrderNum: 102,
+        orders: [
+          {
+            id: "ord_101_" + now,
+            orderNumber: 101,
+            table: "5番テーブル",
+            status: "cooking",
+            createdAt: now - 4 * 60 * 1000,
+            total: 2560,
+            items: [
+              {
+                itemId: "quattro_formaggi",
+                name: "クアトロフォルマッジ",
+                unitPrice: 1680,
+                qty: 1,
+                optionLabels: ["Mサイズ"],
+                notes: ""
+              },
+              {
+                itemId: "caprese",
+                name: "水牛モッツァレラのカプレーゼ",
+                unitPrice: 880,
+                qty: 1,
+                optionLabels: [],
+                notes: ""
+              }
+            ]
+          }
+        ],
+        calls: [],
+        updatedAt: now
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          sharedState = createSeedState(false);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(sharedState));
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.orders) || !Array.isArray(parsed.calls)) {
+          throw new Error("Invalid state");
+        }
+        sharedState = parsed;
+      } catch (_) {
+        sharedState = createSeedState(false);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(sharedState));
+        } catch (__) {}
+      }
+    }
+
+    function saveState() {
+      sharedState.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sharedState));
+      } catch (_) {}
+      if (syncChannel) {
+        try {
+          syncChannel.postMessage({ type: "sync", updatedAt: sharedState.updatedAt });
+        } catch (_) {}
+      }
+    }
+
+    function initModeAndTable() {
+      const params = new URLSearchParams(window.location.search);
+      const modeParam = params.get("mode");
+      if (modeParam === "store" || window.location.hash === "#store") {
+        currentMode = "store";
+      } else {
+        currentMode = "customer";
+      }
+
+      const tableParam = params.get("table");
+      if (tableParam) {
+        const num = parseInt(tableParam, 10);
+        if (num >= 1 && num <= 20) {
+          currentTable = num + "番テーブル";
+          try { sessionStorage.setItem(SESSION_TABLE_KEY, currentTable); } catch (_) {}
+          return;
+        }
+      }
+
+      try {
+        const savedTable = sessionStorage.getItem(SESSION_TABLE_KEY);
+        if (savedTable) currentTable = savedTable;
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, 2400);
+    }
+
+    /* =====================================================================
+     * DIALOG HELPERS (light-dismiss-a-dialog + fallback)
+     * ===================================================================== */
+    function setupDialogs() {
+      const dialogs = document.querySelectorAll("dialog.sheet");
+      dialogs.forEach((dialog) => {
+        if (!("closedBy" in HTMLDialogElement.prototype)) {
+          dialog.addEventListener("click", (event) => {
+            if (event.target !== dialog) return;
+            const rect = dialog.getBoundingClientRect();
+            const isDialogContent = (
+              rect.top <= event.clientY &&
+              event.clientY <= rect.top + rect.height &&
+              rect.left <= event.clientX &&
+              event.clientX <= rect.left + rect.width
+            );
+            if (isDialogContent) return;
+            dialog.close();
+          });
+        }
+      });
+
+      document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-close-dialog");
+          const dlg = document.getElementById(targetId);
+          if (dlg && dlg.open) dlg.close();
+        });
+      });
+    }
+
+    function openDialog(id) {
+      const dlg = document.getElementById(id);
+      if (dlg && !dlg.open) {
+        dlg.showModal();
+      }
+    }
+
+    function closeDialog(id) {
+      const dlg = document.getElementById(id);
+      if (dlg && dlg.open) {
+        dlg.close();
+      }
+    }
+
+    /* =====================================================================
+     * DISH VISUAL RENDERING (PHOTOS object or Styled Placeholder)
+     * ===================================================================== */
+    function renderDishVisualHtml(item, isHero) {
+      const photoUrl = typeof PHOTOS[item.id] === "string" ? PHOTOS[item.id].trim() : "";
+      const hasPhoto = photoUrl.length > 0;
+      const badgeHtml = !isHero && item.badge
+        ? `<span class="dish-badge ${item.badge.type}">${escapeHtml(item.badge.text)}</span>`
+        : "";
+      const imgHtml = hasPhoto
+        ? `<img class="dish-photo" src="${escapeHtml(photoUrl)}" alt="${escapeHtml(item.name)}" onerror="this.remove();this.parentElement.classList.remove('has-photo');" />`
+        : "";
+
+      return `
+        <div class="dish-visual ${isHero ? "hero-visual" : ""} ${hasPhoto ? "has-photo" : ""}" style="background:${item.grad};">
+          ${badgeHtml}
+          ${imgHtml}
+          <div class="dish-visual-text">
+            <div class="dish-visual-title">${escapeHtml(item.name)}</div>
+            <div class="dish-visual-en">${escapeHtml(item.en)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+     * CATEGORY TABS (modern-web-guidance: tabs + edge scroll fade fallback)
+     * ===================================================================== */
+    function renderCategoryTabs() {
+      const tablist = document.getElementById("categoryTablist");
+      tablist.innerHTML = CATEGORIES.map((cat) => {
+        const selected = cat.id === currentCategory;
+        return `
+          <button
+            type="button"
+            role="tab"
+            id="tab-${cat.id}"
+            class="cat-tab"
+            data-cat="${cat.id}"
+            aria-selected="${selected ? "true" : "false"}"
+            ${selected ? "focusgroupstart" : ""}
+            tabindex="${selected ? "0" : "-1"}"
+          >${escapeHtml(cat.label)}</button>
+        `;
+      }).join("");
+
+      const tabButtons = Array.from(tablist.querySelectorAll(".cat-tab"));
+      tabButtons.forEach((btn, idx) => {
+        btn.addEventListener("click", () => {
+          selectCategory(btn.dataset.cat, true);
+        });
+        btn.addEventListener("keydown", (e) => {
+          let nextIdx = null;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabButtons.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = tabButtons.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            const target = tabButtons[nextIdx];
+            selectCategory(target.dataset.cat, true);
+            target.focus();
+          }
+        });
+      });
+
+      setupTabScrollFallback();
+    }
+
+    function setupTabScrollFallback() {
+      const scroller = document.getElementById("categoryTablist");
+      if (!scroller) return;
+      if (!CSS.supports("animation-timeline", "scroll()")) {
+        const first = scroller.firstElementChild;
+        const last = scroller.lastElementChild;
+        if (first && last && "IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries) => {
+            for (const { target, intersectionRatio } of entries) {
+              scroller.classList.toggle(target === first ? "more-start" : "more-end", intersectionRatio < 1);
+            }
+          }, { root: scroller, threshold: 1, rootMargin: "1px" });
+          observer.observe(first);
+          observer.observe(last);
+        }
+      }
+    }
+
+    function selectCategory(catId, scrollTab) {
+      currentCategory = catId;
+      const tablist = document.getElementById("categoryTablist");
+      const tabs = tablist.querySelectorAll(".cat-tab");
+      tabs.forEach((tab) => {
+        const active = tab.dataset.cat === catId;
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+        tab.tabIndex = active ? 0 : -1;
+        tab.toggleAttribute("focusgroupstart", active);
+        if (active && scrollTab) {
+          tab.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
+        }
+      });
+      renderMenuGrid();
+    }
+
+    /* =====================================================================
+     * MENU GRID & QUICK ADD
+     * ===================================================================== */
+    function getFilteredMenuItems() {
+      if (currentCategory === "recommended") {
+        return MENU_ITEMS.filter((item) => item.featured);
+      }
+      return MENU_ITEMS.filter((item) => item.category === currentCategory);
+    }
+
+    function renderMenuGrid() {
+      const catMeta = CATEGORIES.find((c) => c.id === currentCategory) || CATEGORIES[0];
+      const items = getFilteredMenuItems();
+      document.getElementById("categoryHeading").textContent = catMeta.label;
+      document.getElementById("categoryCount").textContent = items.length + "品";
+
+      const grid = document.getElementById("menuGrid");
+      grid.innerHTML = items.map((item) => `
+        <article class="menu-card">
+          <button type="button" class="card-open-area" data-open-item="${item.id}" aria-label="${escapeHtml(item.name)}の詳細を開く">
+            ${renderDishVisualHtml(item, false)}
+            <div class="card-body">
+              <h3 class="card-title">${escapeHtml(item.name)}</h3>
+              <p class="card-desc">${escapeHtml(item.desc)}</p>
+            </div>
+          </button>
+          <div class="card-footer">
+            <span class="card-price">${formatYen(item.price)}</span>
+            <button type="button" class="quick-add-btn" data-quick-add="${item.id}" aria-label="${escapeHtml(item.name)}をカートに追加">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <path d="M9 3.5v11M3.5 9h11" />
+              </svg>
+            </button>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll("[data-open-item]").forEach((btn) => {
+        btn.addEventListener("click", () => openItemDetail(btn.dataset.openItem));
+      });
+      grid.querySelectorAll("[data-quick-add]").forEach((btn) => {
+        btn.addEventListener("click", () => quickAddDefaultItem(btn.dataset.quickAdd));
+      });
+    }
+
+    function getDefaultSelectionForItem(item) {
+      let extra = 0;
+      const optionLabels = [];
+      if (item.options.size) {
+        optionLabels.push(PIZZA_SIZES[0].label);
+      }
+      if (item.options.portion) {
+        optionLabels.push(PASTA_PORTIONS[0].label);
+      }
+      if (item.options.drinkMode) {
+        const list = DRINK_CHOICES[item.options.drinkMode];
+        if (list && list.length > 0) {
+          optionLabels.push(list[0].label);
+          extra += list[0].price;
+        }
+      }
+      return {
+        unitPrice: item.price + extra,
+        optionLabels
+      };
+    }
+
+    function quickAddDefaultItem(itemId) {
+      const item = MENU_ITEMS.find((m) => m.id === itemId);
+      if (!item) return;
+      const def = getDefaultSelectionForItem(item);
+      addCartEntry({
+        itemId: item.id,
+        name: item.name,
+        unitPrice: def.unitPrice,
+        qty: 1,
+        optionLabels: def.optionLabels,
+        notes: ""
+      });
+      showToast(item.name + " をカートに追加しました");
+    }
+
+    /* =====================================================================
+     * 2. ITEM DETAIL SHEET
+     * ===================================================================== */
+    function openItemDetail(itemId) {
+      const item = MENU_ITEMS.find((m) => m.id === itemId);
+      if (!item) return;
+
+      detailDraft = {
+        item,
+        sizeId: item.options.size ? PIZZA_SIZES[0].id : null,
+        portionId: item.options.portion ? PASTA_PORTIONS[0].id : null,
+        drinkChoiceId: item.options.drinkMode ? DRINK_CHOICES[item.options.drinkMode][0].id : null,
+        toppingIds: [],
+        qty: 1,
+        notes: ""
+      };
+
+      document.getElementById("itemHeroVisual").innerHTML = renderDishVisualHtml(item, true);
+      document.getElementById("itemDialogTitle").textContent = item.name;
+      document.getElementById("itemBasePrice").textContent = "基本 " + formatYen(item.price);
+      document.getElementById("itemDialogDesc").textContent = item.desc;
+      document.getElementById("detailQtyVal").textContent = "1";
+      document.getElementById("detailNotesInput").value = "";
+
+      renderDetailOptions();
+      updateDetailLivePrice();
+      openDialog("itemDialog");
+    }
+
+    function renderDetailOptions() {
+      const container = document.getElementById("itemOptionsContainer");
+      const { item } = detailDraft;
+      const groups = [];
+      const fallbackHiddenClass = CSS.supports("accent-color", "auto") ? "" : "visually-hidden";
+
+      if (item.options.size) {
+        groups.push(`
+          <div class="option-group">
+            <div class="option-group-title">
+              <span>サイズ選択</span>
+              <span class="option-req-pill">必須</span>
+            </div>
+            <div class="option-grid">
+              ${PIZZA_SIZES.map((s) => `
+                <label class="option-card">
+                  <span class="option-card-left">
+                    <input type="radio" name="opt-size" value="${s.id}" class="option-input ${fallbackHiddenClass}" ${detailDraft.sizeId === s.id ? "checked" : ""} />
+                    <span class="option-label-text">${escapeHtml(s.label)}</span>
+                  </span>
+                  <span class="option-price-text">${s.price > 0 ? "+" + formatYen(s.price) : "+¥0"}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        `);
+      }
+
+      if (item.options.portion) {
+        groups.push(`
+          <div class="option-group">
+            <div class="option-group-title">
+              <span>パスタの量</span>
+              <span class="option-req-pill">必須</span>
+            </div>
+            <div class="option-grid">
+              ${PASTA_PORTIONS.map((p) => `
+                <label class="option-card">
+                  <span class="option-card-left">
+                    <input type="radio" name="opt-portion" value="${p.id}" class="option-input ${fallbackHiddenClass}" ${detailDraft.portionId === p.id ? "checked" : ""} />
+                    <span class="option-label-text">${escapeHtml(p.label)}</span>
+                  </span>
+                  <span class="option-price-text">${p.price > 0 ? "+" + formatYen(p.price) : "+¥0"}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        `);
+      }
+
+      if (item.options.drinkMode) {
+        const list = DRINK_CHOICES[item.options.drinkMode];
+        const title = item.options.drinkMode === "wine" ? "種類を選択" : item.options.drinkMode === "espresso" ? "ショット" : "氷の量";
+        groups.push(`
+          <div class="option-group">
+            <div class="option-group-title">
+              <span>${title}</span>
+              <span class="option-req-pill">必須</span>
+            </div>
+            <div class="option-grid">
+              ${list.map((d) => `
+                <label class="option-card">
+                  <span class="option-card-left">
+                    <input type="radio" name="opt-drink" value="${d.id}" class="option-input ${fallbackHiddenClass}" ${detailDraft.drinkChoiceId === d.id ? "checked" : ""} />
+                    <span class="option-label-text">${escapeHtml(d.label)}</span>
+                  </span>
+                  <span class="option-price-text">${d.price > 0 ? "+" + formatYen(d.price) : "+¥0"}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        `);
+      }
+
+      if (item.options.toppings && TOPPING_SETS[item.options.toppings]) {
+        const toppings = TOPPING_SETS[item.options.toppings];
+        groups.push(`
+          <div class="option-group">
+            <div class="option-group-title"><span>トッピング・追加オプション</span></div>
+            <div class="option-grid">
+              ${toppings.map((t) => `
+                <label class="option-card">
+                  <span class="option-card-left">
+                    <input type="checkbox" name="opt-topping" value="${t.id}" class="option-input ${fallbackHiddenClass}" ${detailDraft.toppingIds.includes(t.id) ? "checked" : ""} />
+                    <span class="option-label-text">${escapeHtml(t.label)}</span>
+                  </span>
+                  <span class="option-price-text">${t.price > 0 ? "+" + formatYen(t.price) : "+¥0"}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        `);
+      }
+
+      container.innerHTML = groups.join("");
+
+      container.querySelectorAll('input[name="opt-size"]').forEach((el) => {
+        el.addEventListener("change", () => {
+          detailDraft.sizeId = el.value;
+          updateDetailLivePrice();
+        });
+      });
+
+      container.querySelectorAll('input[name="opt-portion"]').forEach((el) => {
+        el.addEventListener("change", () => {
+          detailDraft.portionId = el.value;
+          updateDetailLivePrice();
+        });
+      });
+
+      container.querySelectorAll('input[name="opt-drink"]').forEach((el) => {
+        el.addEventListener("change", () => {
+          detailDraft.drinkChoiceId = el.value;
+          updateDetailLivePrice();
+        });
+      });
+
+      container.querySelectorAll('input[name="opt-topping"]').forEach((el) => {
+        el.addEventListener("change", () => {
+          const checked = Array.from(container.querySelectorAll('input[name="opt-topping"]:checked')).map((c) => c.value);
+          detailDraft.toppingIds = checked;
+          updateDetailLivePrice();
+        });
+      });
+    }
+
+    function computeDetailBreakdown() {
+      const { item } = detailDraft;
+      let unitPrice = item.price;
+      const optionLabels = [];
+
+      if (item.options.size && detailDraft.sizeId) {
+        const sz = PIZZA_SIZES.find((s) => s.id === detailDraft.sizeId);
+        if (sz) {
+          unitPrice += sz.price;
+          optionLabels.push(sz.price > 0 ? `${sz.label}(+${formatYen(sz.price)})` : sz.label);
+        }
+      }
+
+      if (item.options.portion && detailDraft.portionId) {
+        const pt = PASTA_PORTIONS.find((p) => p.id === detailDraft.portionId);
+        if (pt) {
+          unitPrice += pt.price;
+          optionLabels.push(pt.price > 0 ? `${pt.label}(+${formatYen(pt.price)})` : pt.label);
+        }
+      }
+
+      if (item.options.drinkMode && detailDraft.drinkChoiceId) {
+        const dc = DRINK_CHOICES[item.options.drinkMode].find((d) => d.id === detailDraft.drinkChoiceId);
+        if (dc) {
+          unitPrice += dc.price;
+          optionLabels.push(dc.price > 0 ? `${dc.label}(+${formatYen(dc.price)})` : dc.label);
+        }
+      }
+
+      if (item.options.toppings && TOPPING_SETS[item.options.toppings]) {
+        const set = TOPPING_SETS[item.options.toppings];
+        detailDraft.toppingIds.forEach((tid) => {
+          const tp = set.find((x) => x.id === tid);
+          if (tp) {
+            unitPrice += tp.price;
+            optionLabels.push(tp.price > 0 ? `${tp.label}(+${formatYen(tp.price)})` : tp.label);
+          }
+        });
+      }
+
+      return {
+        unitPrice,
+        lineTotal: unitPrice * detailDraft.qty,
+        optionLabels
+      };
+    }
+
+    function updateDetailLivePrice() {
+      if (!detailDraft) return;
+      const { lineTotal } = computeDetailBreakdown();
+      document.getElementById("detailLivePrice").textContent = formatYen(lineTotal);
+    }
+
+    /* =====================================================================
+     * 3. CART MANAGEMENT & ORDER SUBMISSION (<= 3 TAPS)
+     * ===================================================================== */
+    function addCartEntry(entry) {
+      const key = JSON.stringify({
+        itemId: entry.itemId,
+        optionLabels: entry.optionLabels,
+        notes: entry.notes
+      });
+      const existing = cart.find((c) => c.key === key);
+      if (existing) {
+        existing.qty += entry.qty;
+      } else {
+        cart.push({
+          key,
+          itemId: entry.itemId,
+          name: entry.name,
+          unitPrice: entry.unitPrice,
+          qty: entry.qty,
+          optionLabels: entry.optionLabels,
+          notes: entry.notes
+        });
+      }
+      renderCartBar();
+    }
+
+    function getCartStats() {
+      let count = 0;
+      let total = 0;
+      cart.forEach((c) => {
+        count += c.qty;
+        total += c.unitPrice * c.qty;
+      });
+      return { count, total };
+    }
+
+    function renderCartBar() {
+      const { count, total } = getCartStats();
+      document.getElementById("cartBarCount").textContent = String(count);
+      document.getElementById("cartBarTotal").textContent = formatYen(total);
+      const btn = document.getElementById("openCartBtn");
+      const lbl = document.getElementById("cartOpenLabel");
+      if (count > 0) {
+        btn.disabled = false;
+        lbl.textContent = "注文へ進む";
+      } else {
+        btn.disabled = true;
+        lbl.textContent = "商品を選択";
+      }
+    }
+
+    function renderCartModal() {
+      const { count, total } = getCartStats();
+      document.getElementById("cartDialogSub").textContent = `${currentTable} / 全${count}点`;
+      document.getElementById("cartModalTotal").textContent = formatYen(total);
+      document.getElementById("submitOrderBtn").disabled = count === 0;
+
+      const listEl = document.getElementById("cartItemsList");
+      if (cart.length === 0) {
+        listEl.innerHTML = `<div class="empty-box">カートに商品がありません。メニューから料理を追加してください。</div>`;
+        return;
+      }
+
+      listEl.innerHTML = cart.map((c, idx) => {
+        const optText = c.optionLabels.length ? c.optionLabels.join(" / ") : "標準";
+        const notesHtml = c.notes ? `<div class="cart-item-opts">備考: ${escapeHtml(c.notes)}</div>` : "";
+        return `
+          <div class="surface-card">
+            <div class="cart-item-top">
+              <div>
+                <div class="cart-item-name">${escapeHtml(c.name)}</div>
+                <div class="cart-item-opts">${escapeHtml(optText)}</div>
+                ${notesHtml}
+              </div>
+              <div class="cart-item-price">${formatYen(c.unitPrice * c.qty)}</div>
+            </div>
+            <div class="cart-item-bottom">
+              <button type="button" class="text-remove-btn" data-cart-remove="${idx}">削除</button>
+              <div class="stepper">
+                <button type="button" class="stepper-btn" data-cart-minus="${idx}" aria-label="数量を減らす">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 8h10" /></svg>
+                </button>
+                <span class="stepper-val">${c.qty}</span>
+                <button type="button" class="stepper-btn" data-cart-plus="${idx}" aria-label="数量を増やす">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-cart-remove]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.cartRemove);
+          cart.splice(i, 1);
+          renderCartBar();
+          renderCartModal();
+          if (cart.length === 0) closeDialog("cartDialog");
+        });
+      });
+
+      listEl.querySelectorAll("[data-cart-minus]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.cartMinus);
+          if (cart[i].qty > 1) {
+            cart[i].qty -= 1;
+          } else {
+            cart.splice(i, 1);
+          }
+          renderCartBar();
+          renderCartModal();
+          if (cart.length === 0) closeDialog("cartDialog");
+        });
+      });
+
+      listEl.querySelectorAll("[data-cart-plus]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.cartPlus);
+          cart[i].qty += 1;
+          renderCartBar();
+          renderCartModal();
+        });
+      });
+    }
+
+    function submitOrder() {
+      if (cart.length === 0) return;
+      loadState();
+      const { total } = getCartStats();
+      const orderNum = sharedState.nextOrderNum || 101;
+      sharedState.nextOrderNum = orderNum + 1;
+
+      const order = {
+        id: "ord_" + orderNum + "_" + Date.now(),
+        orderNumber: orderNum,
+        table: currentTable,
+        status: "received",
+        createdAt: Date.now(),
+        total,
+        items: cart.map((c) => ({
+          itemId: c.itemId,
+          name: c.name,
+          unitPrice: c.unitPrice,
+          qty: c.qty,
+          optionLabels: [...c.optionLabels],
+          notes: c.notes
+        }))
+      };
+
+      sharedState.orders.unshift(order);
+      saveState();
+
+      lastCompletedOrder = order;
+      cart = [];
+      renderCartBar();
+      renderCustomerHeader();
+      renderStoreView();
+      closeDialog("cartDialog");
+      renderCompleteDialog(order);
+      openDialog("completeDialog");
+    }
+
+    /* =====================================================================
+     * 4. ORDER COMPLETE DIALOG
+     * ===================================================================== */
+    function renderCompleteDialog(order) {
+      const body = document.getElementById("completeBody");
+      const itemsHtml = order.items.map((it) => {
+        const opt = it.optionLabels && it.optionLabels.length ? `（${it.optionLabels.join("・")}）` : "";
+        const note = it.notes ? `<div style="font-size:11px;color:var(--text-sub);">備考: ${escapeHtml(it.notes)}</div>` : "";
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:13px;">
+            <div>
+              <span style="font-weight:700;">${escapeHtml(it.name)}${escapeHtml(opt)} ×${it.qty}</span>
+              ${note}
+            </div>
+            <span style="font-weight:800;white-space:nowrap;">${formatYen(it.unitPrice * it.qty)}</span>
+          </div>
+        `;
+      }).join("");
+
+      body.innerHTML = `
+        <div class="complete-hero">
+          <div class="complete-check-circle" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
+              <path d="M5 12.5l4.5 4.5L19 7" />
+            </svg>
+          </div>
+          <div style="font-size:17px;font-weight:800;">ご注文を受け付けました</div>
+          <div class="order-number-box">
+            <div style="font-size:11px;font-weight:700;color:var(--text-sub);">注文番号</div>
+            <div class="order-number-value">#${order.orderNumber}</div>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-sub);padding-bottom:6px;border-bottom:1px solid var(--border);">
+            <span>${escapeHtml(order.table)}</span>
+            <span>受付 ${formatTime(order.createdAt)}</span>
+          </div>
+          ${itemsHtml}
+          <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:8px;border-top:1px dashed var(--border-strong);">
+            <span style="font-size:13px;font-weight:800;">今回のご注文合計</span>
+            <span style="font-size:17px;font-weight:800;color:var(--tomato);">${formatYen(order.total)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+     * 5. ORDER HISTORY & BILL TOTAL DIALOG
+     * ===================================================================== */
+    function getTableOrders() {
+      return sharedState.orders.filter((o) => o.table === currentTable);
+    }
+
+    function renderHistoryDialog() {
+      const orders = getTableOrders();
+      const billTotal = orders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+      document.getElementById("historyDialogSub").textContent = `${currentTable}（店舗操作とリアルタイム連動）`;
+      document.getElementById("historyBillTableLabel").textContent = `${currentTable} 伝票合計（税込）`;
+      document.getElementById("historyBillTotal").textContent = formatYen(billTotal);
+
+      const listEl = document.getElementById("historyItemsList");
+      if (orders.length === 0) {
+        listEl.innerHTML = `<div class="empty-box">${escapeHtml(currentTable)}のご注文はまだありません。</div>`;
+        return;
+      }
+
+      listEl.innerHTML = orders.map((order) => {
+        const st = STATUS_META[order.status] || STATUS_META.received;
+        const itemsHtml = order.items.map((it) => {
+          const opt = it.optionLabels && it.optionLabels.length ? `（${it.optionLabels.join("・")}）` : "";
+          const note = it.notes ? `<div style="font-size:11px;color:var(--text-sub);">備考: ${escapeHtml(it.notes)}</div>` : "";
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:13px;">
+              <div>
+                <span>${escapeHtml(it.name)}${escapeHtml(opt)} ×${it.qty}</span>
+                ${note}
+              </div>
+              <span style="font-weight:800;white-space:nowrap;">${formatYen(it.unitPrice * it.qty)}</span>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="surface-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:14px;font-weight:800;">注文 #${order.orderNumber}</span>
+                <span style="font-size:12px;color:var(--text-sub);">${formatTime(order.createdAt)}</span>
+              </div>
+              <span class="status-pill ${st.className}">${st.label}</span>
+            </div>
+            ${itemsHtml}
+            <div style="display:flex;justify-content:space-between;padding-top:6px;border-top:1px dashed var(--border);font-size:13px;font-weight:800;">
+              <span>小計</span>
+              <span>${formatYen(order.total)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* =====================================================================
+     * 6. STAFF CALL & TABLE PICKER
+     * ===================================================================== */
+    function sendStaffCall(reason) {
+      loadState();
+      sharedState.calls.unshift({
+        id: "call_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        table: currentTable,
+        reason,
+        createdAt: Date.now(),
+        resolved: false
+      });
+      saveState();
+      renderStoreView();
+      closeDialog("callDialog");
+      showToast(`店員を呼び出しました（${reason}）`);
+    }
+
+    function renderTableSelector() {
+      const grid = document.getElementById("tableChoiceGrid");
+      const tables = Array.from({ length: 12 }, (_, i) => `${i + 1}番テーブル`);
+      grid.innerHTML = tables.map((tbl) => `
+        <button type="button" class="table-choice-btn ${tbl === currentTable ? "active" : ""}" data-select-table="${tbl}">
+          ${tbl}
+        </button>
+      `).join("");
+
+      grid.querySelectorAll("[data-select-table]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentTable = btn.dataset.selectTable;
+          try { sessionStorage.setItem(SESSION_TABLE_KEY, currentTable); } catch (_) {}
+          renderCustomerHeader();
+          renderTableSelector();
+          if (document.getElementById("historyDialog").open) {
+            renderHistoryDialog();
+          }
+          closeDialog("tableDialog");
+          showToast(`${currentTable}に切り替えました`);
+        });
+      });
+    }
+
+    function renderCustomerHeader() {
+      document.getElementById("currentTableLabel").textContent = currentTable;
+      document.getElementById("callDialogSub").textContent = `${currentTable}からの通知を送信します`;
+      const orders = getTableOrders();
+      const badge = document.getElementById("historyBadge");
+      if (orders.length > 0) {
+        badge.textContent = String(orders.length);
+        badge.hidden = false;
+      } else {
+        badge.hidden = true;
+      }
+    }
+
+    /* =====================================================================
+     * 7–9. STORE / KITCHEN VIEW
+     * ===================================================================== */
+    function updateOrderStatus(orderId, newStatus) {
+      loadState();
+      const target = sharedState.orders.find((o) => o.id === orderId);
+      if (!target) return;
+      target.status = newStatus;
+      saveState();
+      renderStoreView();
+      renderCustomerHeader();
+      if (document.getElementById("historyDialog").open) {
+        renderHistoryDialog();
+      }
+      const label = (STATUS_META[newStatus] || {}).label || newStatus;
+      showToast(`注文 #${target.orderNumber} を「${label}」に変更しました`);
+    }
+
+    function resolveStaffCall(callId) {
+      loadState();
+      const target = sharedState.calls.find((c) => c.id === callId);
+      if (!target) return;
+      target.resolved = true;
+      saveState();
+      renderStoreView();
+      showToast(`${target.table}の呼び出しを対応済みにしました`);
+    }
+
+    function renderStoreView() {
+      const totalOrders = sharedState.orders.length;
+      const totalSales = sharedState.orders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+      const pendingCalls = sharedState.calls.filter((c) => !c.resolved);
+
+      document.getElementById("kpiOrderCount").textContent = `${totalOrders}件`;
+      document.getElementById("kpiSalesTotal").textContent = formatYen(totalSales);
+      document.getElementById("kpiPendingCalls").textContent = `${pendingCalls.length}件`;
+      document.getElementById("kpiCallCard").classList.toggle("alert", pendingCalls.length > 0);
+
+      // 8. Call notifications
+      document.getElementById("callStatusSummary").textContent = pendingCalls.length > 0
+        ? `未対応 ${pendingCalls.length}件`
+        : "未対応なし";
+
+      const callsEl = document.getElementById("storeCallsList");
+      if (sharedState.calls.length === 0) {
+        callsEl.innerHTML = `<div class="empty-box">現在、呼び出し通知はありません。</div>`;
+      } else {
+        callsEl.innerHTML = sharedState.calls.map((c) => `
+          <div class="call-alert-card ${c.resolved ? "resolved" : ""}">
+            <div style="min-width:0;">
+              <div style="font-size:13px;font-weight:800;color:${c.resolved ? "var(--text-sub)" : "var(--tomato-dark)"};">
+                ${escapeHtml(c.table)} — ${escapeHtml(c.reason)}
+              </div>
+              <div style="font-size:11px;color:var(--text-sub);margin-top:2px;">
+                ${formatTime(c.createdAt)} ${c.resolved ? "（対応済み）" : "（未対応）"}
+              </div>
+            </div>
+            ${c.resolved
+              ? `<span style="font-size:11px;font-weight:800;color:var(--basil);white-space:nowrap;">対応済</span>`
+              : `<button type="button" class="resolve-call-btn" data-resolve-call="${escapeHtml(c.id)}">対応済みにする</button>`
+            }
+          </div>
+        `).join("");
+
+        callsEl.querySelectorAll("[data-resolve-call]").forEach((btn) => {
+          btn.addEventListener("click", () => resolveStaffCall(btn.dataset.resolveCall));
+        });
+      }
+
+      // 7. Order queue
+      const filteredOrders = sharedState.orders.filter((o) => {
+        if (storeFilter === "active") return o.status !== "served";
+        if (storeFilter === "served") return o.status === "served";
+        return true;
+      });
+
+      const ordersEl = document.getElementById("storeOrdersList");
+      if (filteredOrders.length === 0) {
+        ordersEl.innerHTML = `<div class="empty-box">該当する注文はありません。</div>`;
+        return;
+      }
+
+      ordersEl.innerHTML = filteredOrders.map((order) => {
+        const st = STATUS_META[order.status] || STATUS_META.received;
+        const itemsHtml = order.items.map((it) => {
+          const optText = it.optionLabels && it.optionLabels.length ? `（${it.optionLabels.join("・")}）` : "";
+          const noteText = it.notes ? `<div style="font-size:11px;color:var(--tomato-dark);font-weight:700;">備考: ${escapeHtml(it.notes)}</div>` : "";
+          return `
+            <li class="store-order-item">
+              <div>
+                <div style="font-weight:700;">・${escapeHtml(it.name)}${escapeHtml(optText)} ×${it.qty}</div>
+                ${noteText}
+              </div>
+              <span style="font-weight:800;white-space:nowrap;">${formatYen(it.unitPrice * it.qty)}</span>
+            </li>
+          `;
+        }).join("");
+
+        let nextActionBtn = "";
+        if (order.status === "received") {
+          nextActionBtn = `<button type="button" class="next-step-btn to-cooking" data-set-status="${escapeHtml(order.id)}:cooking">調理中にする</button>`;
+        } else if (order.status === "cooking") {
+          nextActionBtn = `<button type="button" class="next-step-btn to-served" data-set-status="${escapeHtml(order.id)}:served">提供済みにする</button>`;
+        }
+
+        return `
+          <article class="store-order-card ${order.status === "received" ? "is-new" : ""}">
+            <div class="store-order-top">
+              <div class="store-order-meta">
+                <span class="store-table-tag">${escapeHtml(order.table)}</span>
+                <span style="font-size:15px;font-weight:800;">#${order.orderNumber}</span>
+                <span style="font-size:12px;color:var(--text-sub);">${formatTime(order.createdAt)}</span>
+              </div>
+              <span class="status-pill ${st.className}">${st.label}</span>
+            </div>
+
+            <ul class="store-order-items">${itemsHtml}</ul>
+
+            <div class="store-status-segment" role="group" aria-label="注文ステータス変更">
+              <button type="button" class="seg-btn ${order.status === "received" ? "active-received" : ""}" data-set-status="${escapeHtml(order.id)}:received">受付</button>
+              <button type="button" class="seg-btn ${order.status === "cooking" ? "active-cooking" : ""}" data-set-status="${escapeHtml(order.id)}:cooking">調理中</button>
+              <button type="button" class="seg-btn ${order.status === "served" ? "active-served" : ""}" data-set-status="${escapeHtml(order.id)}:served">提供済み</button>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:6px;border-top:1px dashed var(--border);">
+              <span style="font-size:16px;font-weight:800;">合計 ${formatYen(order.total)}</span>
+              ${nextActionBtn}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      ordersEl.querySelectorAll("[data-set-status]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [id, status] = btn.dataset.setStatus.split(":");
+          updateOrderStatus(id, status);
+        });
+      });
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const isStore = mode === "store";
+      document.getElementById("customerView").hidden = isStore;
+      document.getElementById("storeView").hidden = !isStore;
+      if (isStore) {
+        renderStoreView();
+      } else {
+        renderCustomerHeader();
+        renderCartBar();
+      }
+    }
+
+    function renderAll() {
+      renderCustomerHeader();
+      renderMenuGrid();
+      renderCartBar();
+      renderStoreView();
+      if (document.getElementById("historyDialog").open) {
+        renderHistoryDialog();
+      }
+      if (document.getElementById("cartDialog").open) {
+        renderCartModal();
+      }
+    }
+
+    /* =====================================================================
+     * EVENT WIRING & CROSS-TAB SYNC
+     * ===================================================================== */
+    function bindEvents() {
+      // Mode switching
+      document.getElementById("toStoreModeBtn").addEventListener("click", () => setMode("store"));
+      document.getElementById("toCustomerModeBtn").addEventListener("click", () => setMode("customer"));
+
+      document.getElementById("openCustomerNewTabBtn").addEventListener("click", () => {
+        const url = new URL(window.location.href);
+        url.searchParams.set("mode", "customer");
+        window.open(url.toString(), "_blank");
+      });
+
+      // Header actions
+      document.getElementById("tableBadgeBtn").addEventListener("click", () => {
+        renderTableSelector();
+        openDialog("tableDialog");
+      });
+
+      document.getElementById("openCallBtn").addEventListener("click", () => {
+        document.getElementById("callDialogSub").textContent = `${currentTable}からの通知を送信します`;
+        openDialog("callDialog");
+      });
+
+      document.getElementById("openHistoryBtn").addEventListener("click", () => {
+        loadState();
+        renderHistoryDialog();
+        openDialog("historyDialog");
+      });
+
+      // Persistent cart bar
+      document.getElementById("openCartBtn").addEventListener("click", () => {
+        renderCartModal();
+        openDialog("cartDialog");
+      });
+
+      // Detail dialog controls
+      document.getElementById("detailQtyMinus").addEventListener("click", () => {
+        if (!detailDraft || detailDraft.qty <= 1) return;
+        detailDraft.qty -= 1;
+        document.getElementById("detailQtyVal").textContent = String(detailDraft.qty);
+        updateDetailLivePrice();
+      });
+
+      document.getElementById("detailQtyPlus").addEventListener("click", () => {
+        if (!detailDraft) return;
+        detailDraft.qty += 1;
+        document.getElementById("detailQtyVal").textContent = String(detailDraft.qty);
+        updateDetailLivePrice();
+      });
+
+      document.getElementById("addToCartConfirmBtn").addEventListener("click", () => {
+        if (!detailDraft) return;
+        const { unitPrice, optionLabels } = computeDetailBreakdown();
+        const notes = document.getElementById("detailNotesInput").value.trim();
+        addCartEntry({
+          itemId: detailDraft.item.id,
+          name: detailDraft.item.name,
+          unitPrice,
+          qty: detailDraft.qty,
+          optionLabels,
+          notes
+        });
+        closeDialog("itemDialog");
+        showToast(`${detailDraft.item.name} をカートに追加しました`);
+      });
+
+      // Cart submit (3rd tap -> Complete!)
+      document.getElementById("submitOrderBtn").addEventListener("click", submitOrder);
+
+      // Order complete -> History
+      document.getElementById("completeToHistoryBtn").addEventListener("click", () => {
+        closeDialog("completeDialog");
+        loadState();
+        renderHistoryDialog();
+        openDialog("historyDialog");
+      });
+
+      // History quick checkout call
+      document.getElementById("historyCheckoutCallBtn").addEventListener("click", () => {
+        closeDialog("historyDialog");
+        sendStaffCall("お会計をお願いしたい");
+      });
+
+      // Call choices
+      document.querySelectorAll("[data-call-reason]").forEach((btn) => {
+        btn.addEventListener("click", () => sendStaffCall(btn.dataset.callReason));
+      });
+
+      // Store filters
+      document.querySelectorAll("[data-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          storeFilter = btn.dataset.filter;
+          document.querySelectorAll("[data-filter]").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          renderStoreView();
+        });
+      });
+
+      // Reset modal
+      document.getElementById("openResetDialogBtn").addEventListener("click", () => openDialog("resetDialog"));
+
+      document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+        sharedState = createSeedState(false);
+        saveState();
+        closeDialog("resetDialog");
+        renderAll();
+        showToast("初期デモ状態に戻しました");
+      });
+
+      document.getElementById("resetEmptyBtn").addEventListener("click", () => {
+        sharedState = createSeedState(true);
+        saveState();
+        closeDialog("resetDialog");
+        renderAll();
+        showToast("全データを0件にリセットしました");
+      });
+
+      // Real-time storage event sync across tabs
+      window.addEventListener("storage", (event) => {
+        if (event.key === STORAGE_KEY || event.key === null) {
+          loadState();
+          renderAll();
+        }
+      });
+
+      if (syncChannel) {
+        syncChannel.addEventListener("message", () => {
+          loadState();
+          renderAll();
+        });
+      }
+    }
+
+    function init() {
+      initModeAndTable();
+      loadState();
+      setupDialogs();
+      renderCategoryTabs();
+      bindEvents();
+      setMode(currentMode);
+      renderMenuGrid();
+      renderCartBar();
+    }
+
+    init();
+  </script>
+</body>
+</html>
