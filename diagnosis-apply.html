@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>無料業務診断 申込フォーム | KAINORIA</title>
+<meta name="description" content="KAINORIAの無料業務診断の申込フォームです。ご記入いただいた内容をもとに、業務診断メモと貴社向けの画面イメージを無料でお送りします（3営業日以内）。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="canonical" href="https://kainoria.jp/diagnosis-apply.html">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="index.html"><img class="logo-mark" src="assets/favicon.svg" alt="" width="27" height="27">KAINORIA<span>.</span></a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
+    <nav class="main-nav" id="mainNav">
+      <a href="index.html">ビジョン</a>
+      <a href="diagnosis.html">無料診断</a>
+      <a href="products.html">製品サービス</a>
+      <a href="pricing.html">料金FAQ</a>
+      <a href="columns.html">コラム</a>
+      <a href="tools.html">ツール</a>
+      <a href="legal.html">法務</a>
+      <a href="about.html">事業者情報</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section>
+    <div class="sec-head">
+      <span class="sec-label">Apply</span>
+      <h2 class="section-title">無料業務診断 申込フォーム</h2>
+    </div>
+    <p class="section-lead">KAINORIAの無料業務診断のお申し込みフォームです。ご記入いただいた内容をもとに、業務診断メモと、貴社向けの画面イメージを無料でお送りします（3営業日以内）。お預かりした情報は診断の目的のみに使用し、第三者への提供はいたしません。詳しくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
+
+    <form id="diagnosisForm" class="apply-form" novalidate>
+      <div class="form-field">
+        <label for="f-company">会社名・店舗名 <span class="required">必須</span></label>
+        <input type="text" id="f-company" name="entry.86960352" required autocomplete="organization">
+      </div>
+
+      <div class="form-field">
+        <label for="f-industry">業種 <span class="required">必須</span></label>
+        <select id="f-industry" name="entry.1747091969" required>
+          <option value="">選択してください</option>
+          <option value="EC・小売">EC・小売</option>
+          <option value="飲食">飲食</option>
+          <option value="製造">製造</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+
+      <fieldset class="form-field">
+        <legend>困っている業務（複数選択可）</legend>
+        <div class="form-check-group">
+          <label class="form-check-item"><input type="checkbox" name="entry.1774116073" value="在庫の管理"><span>在庫の管理</span></label>
+          <label class="form-check-item"><input type="checkbox" name="entry.1774116073" value="受発注・納期の管理"><span>受発注・納期の管理</span></label>
+          <label class="form-check-item"><input type="checkbox" name="entry.1774116073" value="見積書・請求書の発行"><span>見積書・請求書の発行</span></label>
+          <label class="form-check-item"><input type="checkbox" name="entry.1774116073" value="作業・工程の進捗管理"><span>作業・工程の進捗管理</span></label>
+          <label class="form-check-item"><input type="checkbox" name="entry.1774116073" value="シフト・予約の管理"><span>シフト・予約の管理</span></label>
+          <label class="form-check-item"><input type="checkbox" name="entry.1774116073" value="その他"><span>その他</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-field">
+        <legend>今の運用方法</legend>
+        <div class="form-check-group">
+          <label class="form-check-item"><input type="radio" name="entry.878185136" value="Excel"><span>Excel</span></label>
+          <label class="form-check-item"><input type="radio" name="entry.878185136" value="紙・ノート"><span>紙・ノート</span></label>
+          <label class="form-check-item"><input type="radio" name="entry.878185136" value="既存のソフト・アプリ"><span>既存のソフト・アプリ</span></label>
+          <label class="form-check-item"><input type="radio" name="entry.878185136" value="__other_option__"><span>その他</span></label>
+        </div>
+        <input type="text" id="f-method-other" class="form-other" placeholder="その他の内容" aria-label="今の運用方法（その他）" disabled>
+      </fieldset>
+
+      <fieldset class="form-field">
+        <legend>会社の規模</legend>
+        <div class="form-check-group">
+          <label class="form-check-item"><input type="radio" name="entry.442855624" value="1〜5人"><span>1〜5人</span></label>
+          <label class="form-check-item"><input type="radio" name="entry.442855624" value="6〜20人"><span>6〜20人</span></label>
+          <label class="form-check-item"><input type="radio" name="entry.442855624" value="21人以上"><span>21人以上</span></label>
+        </div>
+      </fieldset>
+
+      <div class="form-field">
+        <label for="f-email">返信先メールアドレス <span class="required">必須</span></label>
+        <input type="email" id="f-email" name="entry.913464819" required autocomplete="email" inputmode="email">
+      </div>
+
+      <div class="form-field">
+        <label for="f-free">こんなことができたら、など自由記述</label>
+        <textarea id="f-free" rows="5"></textarea>
+      </div>
+
+      <fieldset class="form-field">
+        <legend>この無料診断を、どこで知りましたか</legend>
+        <div class="form-check-group">
+          <label class="form-check-item"><input type="radio" name="entry.1028839940" value="ご案内メール"><span>ご案内メール</span></label>
+          <label class="form-check-item"><input type="radio" name="entry.1028839940" value="Instagram"><span>Instagram</span></label>
+          <label class="form-check-item"><input type="radio" name="entry.1028839940" value="Web検索"><span>Web検索</span></label>
+          <label class="form-check-item"><input type="radio" name="entry.1028839940" value="KAINORIAのWebサイト"><span>KAINORIAのWebサイト</span></label>
+          <label class="form-check-item"><input type="radio" name="entry.1028839940" value="知人・取引先の紹介"><span>知人・取引先の紹介</span></label>
+          <label class="form-check-item"><input type="radio" name="entry.1028839940" value="__other_option__"><span>その他</span></label>
+        </div>
+        <input type="text" id="f-source-other" class="form-other" placeholder="その他の内容" aria-label="知ったきっかけ（その他）" disabled>
+      </fieldset>
+
+      <div class="form-honeypot" aria-hidden="true">
+        <label>この欄は入力しないでください<input type="text" id="f-website" tabindex="-1" autocomplete="off"></label>
+      </div>
+
+      <p id="formError" class="form-error" role="alert" hidden></p>
+
+      <p><button type="submit" id="submitBtn" class="btn">申し込む</button></p>
+      <p class="section-lead">送信がうまくいかない場合は、メール（kainoria.official@gmail.com）でも受け付けています。件名を「無料業務診断の申込」として、会社名と困っている業務をお送りください。</p>
+    </form>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <a class="logo" href="index.html"><img class="logo-mark" src="assets/favicon.svg" alt="" width="27" height="27">KAINORIA<span>.</span></a>
+      <div class="footer-copy">© 2026 KAINORIA</div>
+    </div>
+    <div>
+      <a href="about.html">事業者情報</a>　
+      <a href="diagnosis.html">無料業務診断</a>　
+      <a href="tokushoho.html">特定商取引法に基づく表記</a>　
+      <a href="terms.html">利用規約</a>　
+      <a href="privacy.html">プライバシーポリシー</a>　
+      <a href="mailto:kainoria.official@gmail.com">お問い合わせ</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* hamburger menu */
+(function () {
+  var toggle = document.getElementById('navToggle');
+  if (!toggle) return;
+  function close() { document.body.classList.remove('nav-open'); toggle.setAttribute('aria-expanded', 'false'); }
+  toggle.addEventListener('click', function () {
+    var open = document.body.classList.toggle('nav-open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.querySelectorAll('#mainNav a').forEach(function (a) { a.addEventListener('click', close); });
+})();
+</script>
+<script>
+(function () {
+  var FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSdtaKNSIO9zaS7fltxIxzcAYSGYfhPl9jROwg9NuGETgGhl8g/formResponse';
+  var form = document.getElementById('diagnosisForm');
+  var errorBox = document.getElementById('formError');
+  var submitBtn = document.getElementById('submitBtn');
+
+  function bindOther(radioName, otherInputId) {
+    var other = document.getElementById(otherInputId);
+    form.querySelectorAll('input[name="' + radioName + '"]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        other.disabled = radio.value !== '__other_option__' || !radio.checked;
+        if (!other.disabled) other.focus();
+      });
+    });
+  }
+  bindOther('entry.878185136', 'f-method-other');
+  bindOther('entry.1028839940', 'f-source-other');
+
+  function makeApplicationId() {
+    var now = new Date();
+    var ymd = now.getFullYear() +
+      String(now.getMonth() + 1).padStart(2, '0') +
+      String(now.getDate()).padStart(2, '0');
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var rand = '';
+    var buf = new Uint32Array(6);
+    window.crypto.getRandomValues(buf);
+    for (var i = 0; i < 6; i++) rand += chars[buf[i] % chars.length];
+    return 'D' + ymd + '-' + rand;
+  }
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.hidden = false;
+    errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    errorBox.hidden = true;
+
+    if (document.getElementById('f-website').value) return;
+
+    var company = document.getElementById('f-company').value.trim();
+    var industry = document.getElementById('f-industry').value;
+    var email = document.getElementById('f-email').value.trim();
+    if (!company) { showError('会社名・店舗名をご入力ください。'); return; }
+    if (!industry) { showError('業種をご選択ください。'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('返信先メールアドレスの形式をご確認ください。'); return; }
+
+    var applicationId = makeApplicationId();
+    var data = new FormData();
+    data.append('entry.86960352', company);
+    data.append('entry.1747091969', industry);
+    form.querySelectorAll('input[name="entry.1774116073"]:checked').forEach(function (box) {
+      data.append('entry.1774116073', box.value);
+    });
+    [['entry.878185136', 'f-method-other'], ['entry.442855624', null], ['entry.1028839940', 'f-source-other']].forEach(function (pair) {
+      var checked = form.querySelector('input[name="' + pair[0] + '"]:checked');
+      if (!checked) return;
+      data.append(pair[0], checked.value);
+      if (checked.value === '__other_option__' && pair[1]) {
+        data.append(pair[0] + '.other_option_response', document.getElementById(pair[1]).value.trim());
+      }
+    });
+    data.append('entry.913464819', email);
+    var free = document.getElementById('f-free').value.trim();
+    data.append('entry.111279719', (free ? free + '\n' : '') + '[申込ID: ' + applicationId + ']');
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = '送信中…';
+
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 15000);
+    fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body: data, signal: controller.signal })
+      .then(function () {
+        clearTimeout(timer);
+        window.location.href = 'diagnosis-thanks.html?id=' + encodeURIComponent(applicationId);
+      })
+      .catch(function () {
+        clearTimeout(timer);
+        submitBtn.disabled = false;
+        submitBtn.textContent = '申し込む';
+        showError('送信できませんでした。通信環境をご確認のうえ、もう一度お試しください。繰り返し失敗する場合はメールでお申し込みください。');
+      });
+  });
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6487cdf479694a0b864066387532e9af"}'></script>
+</body>
+</html>

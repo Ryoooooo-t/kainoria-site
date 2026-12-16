@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>申込完了 | 無料業務診断 | KAINORIA</title>
+<meta name="description" content="KAINORIAの無料業務診断のお申し込みを受け付けました。診断メモと画面イメージを3営業日以内にお送りします。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="index.html"><img class="logo-mark" src="assets/favicon.svg" alt="" width="27" height="27">KAINORIA<span>.</span></a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
+    <nav class="main-nav" id="mainNav">
+      <a href="index.html">ビジョン</a>
+      <a href="diagnosis.html">無料診断</a>
+      <a href="products.html">製品サービス</a>
+      <a href="pricing.html">料金FAQ</a>
+      <a href="columns.html">コラム</a>
+      <a href="tools.html">ツール</a>
+      <a href="legal.html">法務</a>
+      <a href="about.html">事業者情報</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section>
+    <div class="sec-head">
+      <span class="sec-label">Complete</span>
+      <h2 class="section-title">お申し込みありがとうございました</h2>
+    </div>
+    <div class="prose">
+      <p>無料業務診断のお申し込みを受け付けました。お申し込み内容と貴社の公開情報を確認し、業務診断メモ1枚と貴社向け画面イメージ1枚を、<strong>3営業日以内</strong>にご記入のメールアドレスへお送りします。</p>
+      <p id="applicationIdLine" hidden>申込ID：<span id="applicationId"></span></p>
+      <p>お申し込みが重なった場合は、事前にご連絡のうえ、少しお時間をいただくことがあります。診断の送付後に、確認のご連絡を1回だけ差し上げることがありますが、それ以上のご連絡は、ご返信をいただいた場合のみ行います。</p>
+      <p>ご不明な点は、メール（kainoria.official@gmail.com）までお問い合わせください。</p>
+      <p><a class="btn" href="diagnosis.html">無料業務診断のページへ戻る</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <a class="logo" href="index.html"><img class="logo-mark" src="assets/favicon.svg" alt="" width="27" height="27">KAINORIA<span>.</span></a>
+      <div class="footer-copy">© 2026 KAINORIA</div>
+    </div>
+    <div>
+      <a href="about.html">事業者情報</a>　
+      <a href="diagnosis.html">無料業務診断</a>　
+      <a href="tokushoho.html">特定商取引法に基づく表記</a>　
+      <a href="terms.html">利用規約</a>　
+      <a href="privacy.html">プライバシーポリシー</a>　
+      <a href="mailto:kainoria.official@gmail.com">お問い合わせ</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* hamburger menu */
+(function () {
+  var toggle = document.getElementById('navToggle');
+  if (!toggle) return;
+  function close() { document.body.classList.remove('nav-open'); toggle.setAttribute('aria-expanded', 'false'); }
+  toggle.addEventListener('click', function () {
+    var open = document.body.classList.toggle('nav-open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.querySelectorAll('#mainNav a').forEach(function (a) { a.addEventListener('click', close); });
+})();
+</script>
+<script>
+/* 申込IDの表示と、成果計測タグへの受け渡し */
+(function () {
+  var id = new URLSearchParams(window.location.search).get('id') || '';
+  if (!/^D[0-9]{8}-[A-Z0-9]{6}$/.test(id)) return;
+  document.getElementById('applicationId').textContent = id;
+  document.getElementById('applicationIdLine').hidden = false;
+  window.__kainoriaApplicationId = id;
+})();
+</script>
+<script type="text/javascript">
+/* Rentracks CV tag (PID 16785) — 申込IDがある場合のみ発火し、同一IDの再読込では再発火しない */
+(function(){
+var applicationId = window.__kainoriaApplicationId || '';
+if (!applicationId) return;
+try {
+  if (window.sessionStorage.getItem('rt_cv_fired_' + applicationId)) return;
+  window.sessionStorage.setItem('rt_cv_fired_' + applicationId, '1');
+} catch (e) { /* sessionStorage不可でも計測は続行 */ }
+function loadScriptRTCV(callback){
+var script = document.createElement('script');
+script.type = 'text/javascript';
+script.src = 'https://www.rentracks.jp/js/itp/rt.track.js?t=' + (new Date()).getTime();
+if ( script.readyState ) {
+script.onreadystatechange = function() {
+if ( script.readyState === 'loaded' || script.readyState === 'complete' ) {
+script.onreadystatechange = null;
+callback();
+};
+};
+} else {
+script.onload = function() {
+callback();
+};
+};
+document.getElementsByTagName('head')[0].appendChild(script);
+}
+
+loadScriptRTCV(function(){
+_rt.sid = 11795;
+_rt.pid = 16785;
+_rt.price = 0;
+_rt.reward = -1;
+_rt.cname = '';
+_rt.ctel = '';
+_rt.cemail = '';
+_rt.cinfo = encodeURIComponent(applicationId);
+rt_tracktag();
+});
+}(function(){}));
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6487cdf479694a0b864066387532e9af"}'></script>
+</body>
+</html>
