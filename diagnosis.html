@@ -425,5 +425,15 @@
 })();
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6487cdf479694a0b864066387532e9af"}'></script>
+<script>
+/* 紹介経由の識別コード(rtsp)を申込ページへ引き継ぐ */
+(function () {
+  var rtsp = new URLSearchParams(window.location.search).get('rtsp') || '';
+  if (!/^[A-Za-z0-9._-]{1,128}$/.test(rtsp)) return;
+  document.querySelectorAll('a[href="diagnosis-apply.html"]').forEach(function (a) {
+    a.href = 'diagnosis-apply.html?rtsp=' + encodeURIComponent(rtsp);
+  });
+})();
+</script>
 </body>
 </html>

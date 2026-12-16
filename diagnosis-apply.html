@@ -219,7 +219,10 @@
     });
     data.append('entry.913464819', email);
     var free = document.getElementById('f-free').value.trim();
-    data.append('entry.111279719', (free ? free + '\n' : '') + '[申込ID: ' + applicationId + ']');
+    var rtsp = new URLSearchParams(window.location.search).get('rtsp') || '';
+    var meta = '[申込ID: ' + applicationId + ']';
+    if (/^[A-Za-z0-9._-]{1,128}$/.test(rtsp)) meta += ' [rtsp: ' + rtsp + ']';
+    data.append('entry.111279719', (free ? free + '\n' : '') + meta);
 
     submitBtn.disabled = true;
     submitBtn.textContent = '送信中…';
