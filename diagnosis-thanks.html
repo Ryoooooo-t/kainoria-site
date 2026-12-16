@@ -75,7 +75,7 @@
 })();
 </script>
 <script>
-/* 申込IDの表示と、成果計測タグへの受け渡し */
+/* 申込IDの表示 */
 (function () {
   var id = new URLSearchParams(window.location.search).get('id') || '';
   if (!/^D[0-9]{8}-[A-Z0-9]{6}$/.test(id)) return;
@@ -83,47 +83,6 @@
   document.getElementById('applicationIdLine').hidden = false;
   window.__kainoriaApplicationId = id;
 })();
-</script>
-<script type="text/javascript">
-/* Rentracks CV tag (PID 16785) — 申込IDがある場合のみ発火し、同一IDの再読込では再発火しない */
-(function(){
-var applicationId = window.__kainoriaApplicationId || '';
-if (!applicationId) return;
-try {
-  if (window.sessionStorage.getItem('rt_cv_fired_' + applicationId)) return;
-  window.sessionStorage.setItem('rt_cv_fired_' + applicationId, '1');
-} catch (e) { /* sessionStorage不可でも計測は続行 */ }
-function loadScriptRTCV(callback){
-var script = document.createElement('script');
-script.type = 'text/javascript';
-script.src = 'https://www.rentracks.jp/js/itp/rt.track.js?t=' + (new Date()).getTime();
-if ( script.readyState ) {
-script.onreadystatechange = function() {
-if ( script.readyState === 'loaded' || script.readyState === 'complete' ) {
-script.onreadystatechange = null;
-callback();
-};
-};
-} else {
-script.onload = function() {
-callback();
-};
-};
-document.getElementsByTagName('head')[0].appendChild(script);
-}
-
-loadScriptRTCV(function(){
-_rt.sid = 11795;
-_rt.pid = 16785;
-_rt.price = 0;
-_rt.reward = -1;
-_rt.cname = '';
-_rt.ctel = '';
-_rt.cemail = '';
-_rt.cinfo = encodeURIComponent(applicationId);
-rt_tracktag();
-});
-}(function(){}));
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6487cdf479694a0b864066387532e9af"}'></script>
 </body>
