@@ -151,6 +151,7 @@
   document.querySelectorAll('#mainNav a').forEach(function (a) { a.addEventListener('click', close); });
 })();
 </script>
+<script src="assets/rtsp-capture.js"></script>
 <script>
 (function () {
   var FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSdtaKNSIO9zaS7fltxIxzcAYSGYfhPl9jROwg9NuGETgGhl8g/formResponse';
@@ -219,7 +220,7 @@
     });
     data.append('entry.913464819', email);
     var free = document.getElementById('f-free').value.trim();
-    var rtsp = new URLSearchParams(window.location.search).get('rtsp') || '';
+    var rtsp = window.__kainoriaRtsp ? window.__kainoriaRtsp() : '';
     var meta = '[申込ID: ' + applicationId + ']';
     if (/^[A-Za-z0-9._-]{1,128}$/.test(rtsp)) meta += ' [rtsp: ' + rtsp + ']';
     data.append('entry.111279719', (free ? free + '\n' : '') + meta);
